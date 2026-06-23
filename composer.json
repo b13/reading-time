@@ -1,0 +1,49 @@
+{
+    "name": "b13/reading-time",
+    "type": "typo3-cms-extension",
+    "description": "Calculates and persists a per-page reading time from the rendered main content, with a protected manual override.",
+    "homepage": "https://github.com/b13/reading_time",
+    "license": ["GPL-2.0-or-later"],
+    "require": {
+        "php": "^8.2",
+        "typo3/cms-core": "^13.4 || ^14.0",
+        "typo3/cms-backend": "^13.4 || ^14.0",
+        "typo3/cms-frontend": "^13.4 || ^14.0"
+    },
+    "require-dev": {
+        "typo3/testing-framework": "^9.0",
+        "phpunit/phpunit": "^11.0",
+        "phpstan/phpstan": "^1.10",
+        "typo3/coding-standards": "^0.5.5",
+        "friendsofphp/php-cs-fixer": "^3.51"
+    },
+    "autoload": {
+        "psr-4": {
+            "B13\\ReadingTime\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "B13\\ReadingTime\\Tests\\": "Tests/"
+        }
+    },
+    "config": {
+        "vendor-dir": ".Build/vendor",
+        "bin-dir": ".Build/bin",
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        }
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "reading_time",
+            "cms-package-dir": "{$vendor-dir}/typo3/cms",
+            "web-dir": ".Build/Web",
+            "app-dir": ".Build"
+        }
+    },
+    "support": {
+        "issues": "https://github.com/b13/reading_time/issues"
+    }
+}

@@ -1,0 +1,26 @@
+# Main-content source for the reading-time calculation (extraction mode A, default).
+#
+# Renders the tt_content records of the main column of the current page.
+# Sidebar, header, footer and navigation live in other colPos / other
+# TypoScript objects and therefore never reach the calculator, while plugin
+# and record output of the main column is rendered for real and counts.
+#
+# The colPos list is resolved at runtime from the ext_conf `colPosList` default
+# and the `readingTime.contentSource` page TSconfig cascade (backend layout ->
+# doktype -> default); the ContentExtractor overrides the where-clause below
+# accordingly. The static `colPos = 0` here is only the fallback for direct use.
+#
+# Override the object per project — for example with a backend-layout condition:
+#
+#   [page["backend_layout"] == "pagets__landingpage"]
+#     lib.readingTimeContent.select.where = colPos in (0,3)
+#   [END]
+#
+lib.readingTimeContent = CONTENT
+lib.readingTimeContent {
+    table = tt_content
+    select {
+        orderBy = sorting
+        where = colPos = 0
+    }
+}

@@ -1,0 +1,15 @@
+parameters:
+    level: 5
+    paths:
+        - ../../Classes
+    # The extension supports TYPO3 v13 and v14 from one code base. Some event
+    # APIs differ between the two, so version-dependent method_exists() guards
+    # are expected; whichever version is analysed, the other branch looks dead.
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        -
+            message: '#method_exists\(\) with .*AfterCacheableContentIsGeneratedEvent.* will always evaluate to false#'
+            path: ../../Classes/EventListener/CalculateReadingTimeOnPageRender.php
+        -
+            message: '#Call to an undefined method .*AfterCacheableContentIsGeneratedEvent::getController\(\)#'
+            path: ../../Classes/EventListener/CalculateReadingTimeOnPageRender.php

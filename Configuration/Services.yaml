@@ -1,0 +1,21 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  B13\ReadingTime\:
+    resource: ../Classes/*
+    exclude:
+      - ../Classes/Dto/*
+
+  B13\ReadingTime\EventListener\CalculateReadingTimeOnPageRender:
+    tags:
+      - name: event.listener
+        identifier: 'reading-time/calculate-on-page-render'
+        event: TYPO3\CMS\Frontend\Event\AfterCacheableContentIsGeneratedEvent
+
+  # Public so the backend AJAX route target is resolved (and its dependencies
+  # injected) through the container rather than makeInstance().
+  B13\ReadingTime\Backend\Controller\RecalculateController:
+    public: true

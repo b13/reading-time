@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of TYPO3 CMS-based extension "reading_time" by b13.
+ *
+ * It is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License, either version 2
+ * of the License, or any later version.
+ */
+
+namespace B13\ReadingTime\Tests\Functional\Service;
+
+use B13\ReadingTime\Dto\ReadingTimeResult;
+use B13\ReadingTime\Service\ReadingTimePersister;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+
+final class ReadingTimePersisterTest extends FunctionalTestCase
+{
+    protected array $testExtensionsToLoad = ['b13/reading-time'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/pages.csv');
+    }
+
+    private function getPersister(): ReadingTimePersister
+    {
+        return $this->get(ReadingTimePersister::class);
+    }
+
+    private function fetchMinutes(int $uid): int
+    {
+        $row = $this->getConnectionPool()
+            ->getConnectionForTable('pages')
+            ->select(['tx_readingtime_minutes', 'tx_readingtime_words'], 'pages', ['uid' => $uid])
+            ->fetchAssociative();
+        return (int)($row['tx_readingtime_minutes'] ?? -1);
+    }
+
+    /**
+     * @test
+     */
+    public function writesMinutesWhenManualFlagIsOff(): void
+    {
+        $written = $this->getPersister()->persist(1, new ReadingTimeResult(5, 900), 1_700_000_000);
+        self::assertTrue($written);
+        self::assertSame(5, $this->fetchMinutes(1));
+    }
+
+    /**
+     * @test
+     */
+    public function neverOverwritesMinutesWhenManualFlagIsOn(): void
+    {
+        $written = $this->getPersister()->persist(2, new ReadingTimeResult(99, 18000), 1_700_000_000);
+        self::assertFalse($written);
+        // Page 2 keeps its manually set value of 7.
+        self::assertSame(7, $this->fetchMinutes(2));
+    }
+
+    /**
+     * @test
+     */
+    public function refreshesTransparencyFieldsEvenWhenManual(): void
+    {
+        $this->getPersister()->persist(2, new ReadingTimeResult(99, 18000), 1_700_000_000);
+        $row = $this->getConnectionPool()
+            ->getConnectionForTable('pages')
+            ->select(['tx_readingtime_words', 'tx_readingtime_calculated_at'], 'pages', ['uid' => 2])
+            ->fetchAssociative();
+        self::assertSame(18000, (int)$row['tx_readingtime_words']);
+        self::assertSame(1_700_000_000, (int)$row['tx_readingtime_calculated_at']);
+    }
+
+    /**
+     * @test
+     */
+    public function doesNotRewriteUnchangedMinutes(): void
+    {
+        // Page 1 already at 0; calculating 0 again must not report a write.
+        $written = $this->getPersister()->persist(1, new ReadingTimeResult(0, 0), 1_700_000_000);
+        self::assertFalse($written);
+    }
+}

@@ -1,0 +1,6 @@
+.Build/
+vendor/
+var/
+packages/
+composer.lock
+.phpunit.result.cache

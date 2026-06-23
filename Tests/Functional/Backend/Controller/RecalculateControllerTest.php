@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of TYPO3 CMS-based extension "reading_time" by b13.
+ *
+ * It is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License, either version 2
+ * of the License, or any later version.
+ */
+
+namespace B13\ReadingTime\Tests\Functional\Backend\Controller;
+
+use B13\ReadingTime\Backend\Controller\RecalculateController;
+use B13\ReadingTime\Dto\ReadingTimeResult;
+use B13\ReadingTime\Service\ResultCache;
+use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+
+/**
+ * Covers the controller's response mapping: persisted minutes vs. the freshly
+ * computed suggestion the render listener caches. The internal subrequest is a
+ * no-op here (no site configured, so triggerRecalculation returns false), which
+ * lets us assert the read-back/mapping in isolation by pre-seeding the cache.
+ */
+final class RecalculateControllerTest extends FunctionalTestCase
+{
+    protected array $testExtensionsToLoad = ['b13/reading-time'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Activate doktype 1 so pages 1 and 2 pass the activation gate.
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['reading_time']['enabledDoktypes'] = '1';
+        // The file-backed result cache survives between tests in a run.
+        $this->get(CacheManager::class)->getCache('reading_time')->flush();
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/pages.csv');
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     * @return array{0: int, 1: array<string, mixed>}
+     */
+    private function dispatch(array $body): array
+    {
+        $controller = $this->get(RecalculateController::class);
+        $request = (new ServerRequest())->withParsedBody($body);
+        $response = $controller->recalculateAction($request);
+        return [$response->getStatusCode(), json_decode((string)$response->getBody(), true)];
+    }
+
+    /**
+     * @test
+     */
+    public function missingPageIdReturns400(): void
+    {
+        [$status] = $this->dispatch([]);
+        self::assertSame(400, $status);
+    }
+
+    /**
+     * @test
+     */
+    public function inactivePageReturns422(): void
+    {
+        // Page 3 is doktype 254 (sysfolder) and therefore never active.
+        [$status] = $this->dispatch(['pageId' => 3]);
+        self::assertSame(422, $status);
+    }
+
+    /**
+     * @test
+     */
+    public function manualPageKeepsStoredMinutesAndReturnsFreshSuggestion(): void
+    {
+        // Page 2 is pinned manually to 7 minutes; the article has grown to 9.
+        $this->get(ResultCache::class)->store(2, 0, new ReadingTimeResult(9, 1750));
+
+        [$status, $data] = $this->dispatch(['pageId' => 2, 'languageId' => 0]);
+
+        self::assertSame(200, $status);
+        self::assertTrue($data['manual']);
+        self::assertSame(7, $data['minutes'], 'Persisted manual value is untouched.');
+        self::assertSame(9, $data['suggested'], 'Suggestion reflects the fresh calculation.');
+        self::assertSame(1750, $data['words']);
+    }
+
+    /**
+     * @test
+     */
+    public function suggestionComesFromTheCacheForANonManualPage(): void
+    {
+        $this->get(ResultCache::class)->store(1, 0, new ReadingTimeResult(6, 1100));
+
+        [$status, $data] = $this->dispatch(['pageId' => 1, 'languageId' => 0]);
+
+        self::assertSame(200, $status);
+        self::assertFalse($data['manual']);
+        self::assertSame(6, $data['suggested']);
+        self::assertSame(1100, $data['words']);
+    }
+
+    /**
+     * @test
+     */
+    public function fallsBackToPersistedValuesWhenCacheIsEmpty(): void
+    {
+        // No cache entry stored for page 1: suggestion falls back to the
+        // persisted minutes (0 in the fixture).
+        [$status, $data] = $this->dispatch(['pageId' => 1, 'languageId' => 0]);
+
+        self::assertSame(200, $status);
+        self::assertSame($data['minutes'], $data['suggested']);
+        self::assertSame(0, $data['words']);
+    }
+}
