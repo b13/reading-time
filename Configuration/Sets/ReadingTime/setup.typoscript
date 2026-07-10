@@ -5,10 +5,10 @@
 # TypoScript objects and therefore never reach the calculator, while plugin
 # and record output of the main column is rendered for real and counts.
 #
-# The colPos list is resolved at runtime from the ext_conf `colPosList` default
-# and the `readingTime.contentSource` page TSconfig cascade (backend layout ->
-# doktype -> default); the ContentExtractor overrides the where-clause below
-# accordingly. The static `colPos = 0` here is only the fallback for direct use.
+# The colPos list is resolved at runtime from the per-site setting
+# `readingTime.colPosList`; the ContentExtractor overrides the where-clause
+# below accordingly. The static `colPos = 0` here is only the fallback for
+# direct use.
 #
 # Override the object per project — for example with a backend-layout condition:
 #

@@ -12,29 +12,24 @@ declare(strict_types=1);
 
 namespace B13\ReadingTime\Service;
 
-use B13\ReadingTime\Configuration\ExtensionConfiguration;
+use B13\ReadingTime\Configuration\ReadingTimeSettings;
 use B13\ReadingTime\Dto\ReadingTimeResult;
 
 /**
  * Turns normalized plain text into a reading time in whole minutes.
  *
- * Pure and side-effect free: the same input always yields the same result,
- * which makes it trivial to unit test. All knobs (words per minute, minimum
- * minutes, image surcharge) come from the extension configuration but can be
- * overridden per call.
+ * Pure and side-effect free: the same input and settings always yield the same
+ * result, which makes it trivial to unit test. All knobs (words per minute,
+ * minimum minutes, image surcharge) are passed in as resolved per-site
+ * settings.
  */
 final class ReadingTimeCalculator
 {
-    public function __construct(
-        private readonly ExtensionConfiguration $config,
-    ) {
-    }
-
     /**
      * @param string $text Normalized plain text (no markup).
      * @param int $imageCount Number of images in the main content.
      */
-    public function calculate(string $text, int $imageCount = 0): ReadingTimeResult
+    public function calculate(string $text, ReadingTimeSettings $settings, int $imageCount = 0): ReadingTimeResult
     {
         $words = $this->countWords($text);
 
@@ -42,12 +37,11 @@ final class ReadingTimeCalculator
             return new ReadingTimeResult(0, 0);
         }
 
-        $wordsPerMinute = $this->config->getWordsPerMinute();
-        $seconds = ($words / $wordsPerMinute) * 60;
-        $seconds += $imageCount * $this->config->getImageSeconds();
+        $seconds = ($words / $settings->wordsPerMinute) * 60;
+        $seconds += $imageCount * $settings->imageSeconds;
 
         $minutes = (int)ceil($seconds / 60);
-        $minutes = max($minutes, $this->config->getMinMinutes());
+        $minutes = max($minutes, $settings->minMinutes);
 
         return new ReadingTimeResult($minutes, $words);
     }

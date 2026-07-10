@@ -13,13 +13,13 @@ extractionMode = typoscript
 # cat=extraction//20; type=string; label=CSS selector: DOM selector applied to the rendered page HTML in "selector" mode (e.g. main, article, .main-content).
 cssSelector = main
 
-# cat=extraction//30; type=string; label=Content colPos list: Comma-separated default list of column positions counted as main content in "typoscript" and "fields" mode. Overridable per backend layout / doktype via Page TSconfig.
+# cat=extraction//30; type=string; label=Content colPos list: Comma-separated default list of column positions counted as main content in "typoscript" and "fields" mode. Per site, override via the site setting readingTime.colPosList.
 colPosList = 0
 
 # cat=triggers//10; type=boolean; label=Auto recalculate on save: Recalculate the reading time automatically when content on a page is saved.
 enableAutoOnSave = 1
 
-# cat=triggers//20; type=string; label=Enabled doktypes: Comma-separated list of page doktypes the extension is active for. Empty means active nowhere — enter your article doktype(s) here.
+# cat=triggers//20; type=string; label=Enabled doktypes: Comma-separated page doktypes that carry the reading-time fields (TCA field registration — this is global, TCA has no site context). The per-site setting readingTime.enabledDoktypes narrows which of these are actually calculated. Empty means active nowhere — enter your article doktype(s) here.
 enabledDoktypes =
 
 # cat=triggers//30; type=boolean; label=Require per-page opt-in: When enabled, a page additionally needs its "Calculate reading time" checkbox set, on top of the doktype gate.

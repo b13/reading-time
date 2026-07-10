@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace B13\ReadingTime\Service;
 
-use B13\ReadingTime\Configuration\ExtensionConfiguration;
+use B13\ReadingTime\Configuration\ReadingTimeSettings;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -35,27 +35,24 @@ final class ContentExtractor
     private const FIELD_LIST = ['header', 'subheader', 'bodytext'];
 
     public function __construct(
-        private readonly ExtensionConfiguration $config,
         private readonly ConnectionPool $connectionPool,
     ) {
     }
 
     /**
      * Resolves the configured extraction mode and returns normalized plain text.
-     *
-     * @param list<int> $colPosList Main-content columns for modes A and C.
      */
     public function extract(
         ServerRequestInterface $request,
         string $renderedHtml,
         int $pageId,
         int $languageId,
-        array $colPosList,
+        ReadingTimeSettings $settings,
     ): string {
-        return match ($this->config->getExtractionMode()) {
-            ExtensionConfiguration::MODE_SELECTOR => $this->extractFromHtml($renderedHtml, $this->config->getCssSelector()),
-            ExtensionConfiguration::MODE_FIELDS => $this->extractFromFields($pageId, $languageId, $colPosList),
-            default => $this->extractFromTypoScript($request, $colPosList),
+        return match ($settings->extractionMode) {
+            ReadingTimeSettings::MODE_SELECTOR => $this->extractFromHtml($renderedHtml, $settings->cssSelector),
+            ReadingTimeSettings::MODE_FIELDS => $this->extractFromFields($pageId, $languageId, $settings->colPosList),
+            default => $this->extractFromTypoScript($request, $settings->colPosList),
         };
     }
 

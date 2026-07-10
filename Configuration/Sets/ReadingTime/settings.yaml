@@ -1,0 +1,10 @@
+readingTime:
+  wordsPerMinute: 200
+  minMinutes: 1
+  imageSeconds: 0
+  extractionMode: typoscript
+  cssSelector: main
+  colPosList: '0'
+  enableAutoOnSave: true
+  requirePerPageOptIn: false
+  enabledDoktypes: ''

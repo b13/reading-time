@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace B13\ReadingTime\Backend\Controller;
 
+use B13\ReadingTime\Configuration\SettingsFactory;
 use B13\ReadingTime\Http\InternalRequestService;
 use B13\ReadingTime\Service\ActivationService;
 use B13\ReadingTime\Service\ResultCache;
@@ -36,6 +37,7 @@ final class RecalculateController
         private readonly InternalRequestService $internalRequestService,
         private readonly ActivationService $activationService,
         private readonly ResultCache $resultCache,
+        private readonly SettingsFactory $settingsFactory,
     ) {
     }
 
@@ -50,7 +52,7 @@ final class RecalculateController
         }
 
         $page = $this->activationService->fetchPage($pageId);
-        if ($page === null || !$this->activationService->isActive($page)) {
+        if ($page === null || !$this->activationService->isActive($page, $this->settingsFactory->fromPageId($pageId))) {
             return new JsonResponse(['success' => false, 'message' => 'Reading time is not enabled for this page.'], 422);
         }
 

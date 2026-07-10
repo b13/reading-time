@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace B13\ReadingTime\EventListener;
 
-use B13\ReadingTime\Configuration\ExtensionConfiguration;
+use B13\ReadingTime\Configuration\SettingsFactory;
 use B13\ReadingTime\Service\ActivationService;
 use B13\ReadingTime\Service\ContentExtractor;
 use B13\ReadingTime\Service\ReadingTimeCalculator;
@@ -37,7 +37,7 @@ use TYPO3\CMS\Frontend\Page\PageInformation;
 final class CalculateReadingTimeOnPageRender
 {
     public function __construct(
-        private readonly ExtensionConfiguration $config,
+        private readonly SettingsFactory $settingsFactory,
         private readonly ActivationService $activationService,
         private readonly ContentExtractor $contentExtractor,
         private readonly ReadingTimeCalculator $calculator,
@@ -55,8 +55,10 @@ final class CalculateReadingTimeOnPageRender
             return;
         }
 
+        $settings = $this->settingsFactory->fromRequest($request);
+
         $page = $this->activationService->fetchPage($pageId);
-        if ($page === null || !$this->activationService->isActive($page)) {
+        if ($page === null || !$this->activationService->isActive($page, $settings)) {
             return;
         }
 
@@ -68,14 +70,14 @@ final class CalculateReadingTimeOnPageRender
             $renderedHtml,
             $pageId,
             $languageId,
-            $this->config->getColPosList(),
+            $settings,
         );
 
-        $imageCount = $this->config->getImageSeconds() > 0
+        $imageCount = $settings->imageSeconds > 0
             ? $this->contentExtractor->countImages($renderedHtml)
             : 0;
 
-        $result = $this->calculator->calculate($text, $imageCount);
+        $result = $this->calculator->calculate($text, $settings, $imageCount);
 
         // Always cache the computed result so the backend "recalculate" button
         // can surface it as a suggestion — even on a manual page, where the

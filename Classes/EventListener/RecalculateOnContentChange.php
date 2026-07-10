@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace B13\ReadingTime\EventListener;
 
-use B13\ReadingTime\Configuration\ExtensionConfiguration;
+use B13\ReadingTime\Configuration\SettingsFactory;
 use B13\ReadingTime\Http\InternalRequestService;
 use B13\ReadingTime\Service\ActivationService;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -36,7 +36,7 @@ final class RecalculateOnContentChange
     private array $handledPages = [];
 
     public function __construct(
-        private readonly ExtensionConfiguration $config,
+        private readonly SettingsFactory $settingsFactory,
         private readonly ActivationService $activationService,
         private readonly InternalRequestService $internalRequestService,
         private readonly ConnectionPool $connectionPool,
@@ -56,7 +56,7 @@ final class RecalculateOnContentChange
         array $fieldArray,
         DataHandler $dataHandler,
     ): void {
-        if ($table !== 'tt_content' || !$this->config->isAutoOnSaveEnabled()) {
+        if ($table !== 'tt_content') {
             return;
         }
 
@@ -72,6 +72,11 @@ final class RecalculateOnContentChange
 
         $pageId = (int)$record['pid'];
         $languageId = (int)$record['sys_language_uid'];
+
+        // enableAutoOnSave is resolved per site of the affected page.
+        if (!$this->settingsFactory->fromPageId($pageId)->enableAutoOnSave) {
+            return;
+        }
 
         if (isset($this->handledPages[$pageId]) || !$this->activationService->isActiveForPageId($pageId)) {
             return;

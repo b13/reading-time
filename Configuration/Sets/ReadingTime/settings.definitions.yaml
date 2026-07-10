@@ -1,0 +1,63 @@
+categories:
+  readingTime:
+    label: 'Reading Time'
+
+settings:
+  readingTime.wordsPerMinute:
+    type: int
+    default: 200
+    label: 'Words per minute'
+    description: 'Reading speed used to convert the word count into minutes (200–250 is typical).'
+    category: readingTime
+  readingTime.minMinutes:
+    type: int
+    default: 1
+    label: 'Minimum minutes'
+    description: 'Lower bound for pages that contain text; 0 allows a zero result.'
+    category: readingTime
+  readingTime.imageSeconds:
+    type: int
+    default: 0
+    label: 'Seconds per image'
+    description: 'Optional surcharge added per image in the main content. 0 disables it.'
+    category: readingTime
+  readingTime.extractionMode:
+    type: string
+    default: 'typoscript'
+    label: 'Extraction mode'
+    description: 'How the main content is obtained: typoscript (lib.readingTimeContent), selector (CSS selector on the rendered HTML) or fields (tt_content fields from the database).'
+    category: readingTime
+    enum:
+      typoscript: 'TypoScript content object (recommended)'
+      selector: 'CSS selector on rendered HTML'
+      fields: 'Backend field concatenation'
+  readingTime.cssSelector:
+    type: string
+    default: 'main'
+    label: 'CSS selector'
+    description: 'Selector for the main-content node — used only in the "selector" extraction mode.'
+    category: readingTime
+  readingTime.colPosList:
+    type: string
+    default: '0'
+    label: 'Main-content colPos list'
+    description: 'Comma-separated column positions counted as main content (e.g. "0" or "1,0"). Used by the typoscript and fields modes.'
+    category: readingTime
+  readingTime.enableAutoOnSave:
+    type: bool
+    default: true
+    label: 'Recalculate on content save'
+    description: 'Recalculate the reading time automatically when content on an active page is saved.'
+    category: readingTime
+  readingTime.requirePerPageOptIn:
+    type: bool
+    default: false
+    label: 'Require per-page opt-in'
+    description: 'When enabled, a page additionally needs its "Calculate reading time" switch set to be active.'
+    category: readingTime
+  readingTime.enabledDoktypes:
+    type: string
+    default: ''
+    label: 'Enabled doktypes (calculation)'
+    description: 'Comma-separated doktypes the calculation runs on for this site. Empty falls back to the global list from the extension configuration (which also governs where the backend fields appear).'
+    category: readingTime

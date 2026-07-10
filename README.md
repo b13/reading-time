@@ -85,8 +85,8 @@ main content is the source of truth, via one of three extraction modes:
 Renders the configurable TypoScript object `lib.readingTimeContent` — by default
 a `CONTENT` object rendering the `tt_content` of the main column (`colPos = 0`).
 It ships in the `b13/reading-time` site set. The actual main column(s) are
-resolved at runtime from the `colPosList` extension setting and the
-`readingTime.contentSource` cascade (see [Configuration](#configuration) below).
+resolved at runtime from the per-site `readingTime.colPosList` setting (see
+[Configuration](#configuration) below).
 
 - Sidebar (other `colPos`), header, footer and navigation are different objects
   and simply never appear.
@@ -129,49 +129,55 @@ The hardest invariant of the extension:
 
 ## Configuration
 
-Managed through TYPO3's Extension Configuration (Settings → Extension
-Configuration → reading_time):
+The behaviour is configured **per site** through the site set settings
+(`readingTime.*`) — editable in the *Sites* backend module or in
+`config/sites/<identifier>/settings.yaml`. This is what makes a multisite
+installation work: each site (and its editors) can have its own reading speed,
+content columns and enabled doktypes.
 
-| Setting | Default | Description |
+| Site setting | Default | Description |
 |---|---|---|
-| `wordsPerMinute` | `200` | Reading speed used to convert words to minutes |
-| `minMinutes` | `1` | Lower bound when a page has any text |
-| `imageSeconds` | `0` | Seconds added per image in the main content (0 = ignore) |
-| `extractionMode` | `typoscript` | `typoscript` (A), `selector` (B) or `fields` (C) |
-| `cssSelector` | `main` | DOM selector for mode B |
-| `colPosList` | `0` | Default main-content columns for modes A/C |
-| `enableAutoOnSave` | `true` | Recalculate automatically when content is saved |
-| `enabledDoktypes` | *(empty)* | Page types the extension is active for — set this |
-| `requirePerPageOptIn` | `false` | Also require the per-page "Calculate" checkbox |
+| `readingTime.wordsPerMinute` | `200` | Reading speed used to convert words to minutes |
+| `readingTime.minMinutes` | `1` | Lower bound when a page has any text |
+| `readingTime.imageSeconds` | `0` | Seconds added per image in the main content (0 = ignore) |
+| `readingTime.extractionMode` | `typoscript` | `typoscript` (A), `selector` (B) or `fields` (C) |
+| `readingTime.cssSelector` | `main` | DOM selector for mode B |
+| `readingTime.colPosList` | `0` | Main-content columns for modes A/C (e.g. `0` or `1,0`) |
+| `readingTime.enableAutoOnSave` | `true` | Recalculate automatically when content is saved |
+| `readingTime.requirePerPageOptIn` | `false` | Also require the per-page "Calculate" checkbox |
+| `readingTime.enabledDoktypes` | *(empty)* | Doktypes the calculation runs on for this site; empty inherits the global list below |
+
+Example `config/sites/main/settings.yaml`:
+
+```yaml
+readingTime:
+  wordsPerMinute: 200
+  colPosList: '1,0'
+  enabledDoktypes: '11,24'
+```
+
+`colPosList` values are a comma-separated list; their order does not matter —
+all words of the listed columns are summed.
+
+### Global fallback and field registration (Extension Configuration)
+
+TYPO3's Extension Configuration (Settings → Extension Configuration →
+reading_time) holds the **installation-wide fallback** for every setting above,
+used for sites that do not ship the site set. It additionally owns one thing
+that cannot be per-site: **`enabledDoktypes` governs the TCA field
+registration** — which page types carry the reading-time fields at all. TCA is
+built globally and has no site context, so this list is set once here (and can
+be adjusted in a project TCA override). The per-site `readingTime.enabledDoktypes`
+then only narrows *which of those* actually get calculated per site; left empty
+it inherits this global list.
 
 ### Activation gate
 
-A page is active when its doktype is in `enabledDoktypes` **and** — if
+A page is active when its doktype is in the (per-site) enabled list **and** — if
 `requirePerPageOptIn` is on — its `tx_readingtime_enable` flag is set. Only then
-are the fields visible and the listeners calculate or write. In many setups the
-homepage shares doktype `1` with blog posts; a dedicated article doktype, the
-per-page opt-in, or a backend-layout discriminator keeps them apart.
-
-### Content source per backend layout / doktype
-
-For modes A and C the main-content columns are resolved through a cascade of
-*backend layout → doktype → global default*, configurable in Page TSconfig:
-
-```typoscript
-readingTime.contentSource {
-  default = 0
-  byBackendLayout {
-    pagets__magazine = 1,0
-    pagets__landingpage = 0,3
-  }
-  byDoktype {
-    1 = 0
-  }
-}
-```
-
-The colPos values are a comma-separated list; their order does not matter — all
-words of the listed columns are summed.
+do the listeners calculate or write. In many setups the homepage shares doktype
+`1` with blog posts; a dedicated article doktype, the per-page opt-in, or a
+backend-layout discriminator keeps them apart.
 
 ## Fields on `pages`
 

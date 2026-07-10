@@ -5,6 +5,33 @@ All notable changes to `b13/reading-time` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Per-site configuration.** All behaviour settings (`wordsPerMinute`,
+  `minMinutes`, `imageSeconds`, `extractionMode`, `cssSelector`, `colPosList`,
+  `enableAutoOnSave`, `requirePerPageOptIn`, `enabledDoktypes`) are now resolved
+  per site from the `b13/reading-time` **site set settings** (`readingTime.*`),
+  editable in the Sites module / `config/sites/<id>/settings.yaml`. This makes
+  the extension multisite-aware — different sites can use different reading
+  speeds, content columns and doktypes. The Extension Configuration keeps the
+  same keys as the installation-wide **fallback**.
+- New `ReadingTimeSettings` value object and `SettingsFactory` resolve the
+  effective settings from a site, page id or request; the calculator, content
+  extractor, activation service, listeners and recalculate controller now
+  operate on the resolved per-site settings instead of the global config.
+- `enabledDoktypes` keeps a dual role: the **global** Extension Configuration
+  value drives the TCA field registration (which page types show the fields —
+  a global, TCA-build-time decision), while the **per-site** value narrows
+  which of those are actually calculated (empty inherits the global list).
+
+### Removed
+
+- The unimplemented `readingTime.contentSource` page-TSconfig cascade and its
+  placeholder set `page.tsconfig`; main-content columns are set per site via
+  `readingTime.colPosList`.
+
 ## [0.1.0] – 2026-06
 
 Initial alpha release.

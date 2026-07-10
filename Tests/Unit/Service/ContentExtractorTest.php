@@ -12,9 +12,7 @@ declare(strict_types=1);
 
 namespace B13\ReadingTime\Tests\Unit\Service;
 
-use B13\ReadingTime\Configuration\ExtensionConfiguration;
 use B13\ReadingTime\Service\ContentExtractor;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration as CoreExtensionConfiguration;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -22,13 +20,7 @@ final class ContentExtractorTest extends UnitTestCase
 {
     private function buildExtractor(): ContentExtractor
     {
-        $coreConfig = $this->createMock(CoreExtensionConfiguration::class);
-        $coreConfig->method('get')->willReturn(null);
-
-        return new ContentExtractor(
-            new ExtensionConfiguration($coreConfig),
-            $this->createMock(ConnectionPool::class),
-        );
+        return new ContentExtractor($this->createMock(ConnectionPool::class));
     }
 
     /**
