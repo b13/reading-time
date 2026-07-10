@@ -19,3 +19,8 @@ services:
   # injected) through the container rather than makeInstance().
   B13\ReadingTime\Backend\Controller\RecalculateController:
     public: true
+
+  # Public so the TCA displayCond USER object is built with its dependency
+  # injected when FormEngine resolves it via makeInstance().
+  B13\ReadingTime\Backend\FormEngine\ReadingTimeDisplayCondition:
+    public: true

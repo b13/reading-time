@@ -26,11 +26,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * (ext_conf_template) serves as the installation-wide fallback default, so a
  * site that does not ship the set still behaves sensibly.
  *
- * The one exception is field visibility: which doktypes carry the TCA fields is
- * a global, TCA-build-time decision and therefore stays in the extension
- * configuration (see Configuration/TCA/Overrides/pages.php). The per-site
- * `enabledDoktypes` here only gates the runtime calculation and falls back to
- * that global list when a site does not set its own.
+ * These are the calculation knobs only. Which doktypes reading time applies to
+ * (field visibility and calculation) is decided by the Page TSconfig list
+ * `tx_readingtime.doktypes` — see {@see PageDoktypeActivation}.
  */
 final class SettingsFactory
 {
@@ -74,13 +72,6 @@ final class SettingsFactory
     {
         $config = $this->extensionConfiguration;
 
-        // enabledDoktypes: a per-site list wins; an empty/absent site value
-        // falls back to the global list used for TCA field registration.
-        $rawDoktypes = trim((string)$this->get($settings, 'enabledDoktypes', ''));
-        $enabledDoktypes = $rawDoktypes !== ''
-            ? GeneralUtility::intExplode(',', $rawDoktypes, true)
-            : $config->getEnabledDoktypes();
-
         $rawColPos = trim((string)$this->get($settings, 'colPosList', implode(',', $config->getColPosList())));
         $colPosList = GeneralUtility::intExplode(',', $rawColPos, true) ?: [0];
 
@@ -103,7 +94,6 @@ final class SettingsFactory
             colPosList: $colPosList,
             enableAutoOnSave: (bool)$this->get($settings, 'enableAutoOnSave', $config->isAutoOnSaveEnabled()),
             requirePerPageOptIn: (bool)$this->get($settings, 'requirePerPageOptIn', $config->requiresPerPageOptIn()),
-            enabledDoktypes: $enabledDoktypes,
         );
     }
 

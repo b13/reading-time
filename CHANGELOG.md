@@ -9,6 +9,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Activation is now driven by Page TSconfig** `tx_readingtime.doktypes`
+  instead of a doktype list in the extension configuration. The reading-time
+  fields are registered on all page types and shown only where a `displayCond`
+  finds the page's doktype in that list; the same list gates the calculation.
+  Because Page TSconfig merges per page tree, each site / sitepackage
+  contributes its own doktypes — no central list in `settings.php` that must
+  know doktypes from several sitepackages. `enabledDoktypes` is removed from the
+  extension configuration and the site set settings; an empty/absent list means
+  active nowhere. Adds `PageDoktypeActivation` and a `ReadingTimeDisplayCondition`
+  TCA displayCond.
+
 - **Per-site configuration.** All behaviour settings (`wordsPerMinute`,
   `minMinutes`, `imageSeconds`, `extractionMode`, `cssSelector`, `colPosList`,
   `enableAutoOnSave`, `requirePerPageOptIn`, `enabledDoktypes`) are now resolved

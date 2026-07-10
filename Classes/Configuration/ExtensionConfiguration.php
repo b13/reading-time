@@ -87,13 +87,6 @@ final class ExtensionConfiguration
         return (bool)$this->get('enableAutoOnSave', self::DEFAULT_ENABLE_AUTO_ON_SAVE);
     }
 
-    /** @return list<int> */
-    public function getEnabledDoktypes(): array
-    {
-        $raw = (string)$this->get('enabledDoktypes', '');
-        return GeneralUtility::intExplode(',', $raw, true);
-    }
-
     public function requiresPerPageOptIn(): bool
     {
         return (bool)$this->get('requirePerPageOptIn', self::DEFAULT_REQUIRE_PER_PAGE_OPT_IN);

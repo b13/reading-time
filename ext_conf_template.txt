@@ -19,8 +19,5 @@ colPosList = 0
 # cat=triggers//10; type=boolean; label=Auto recalculate on save: Recalculate the reading time automatically when content on a page is saved.
 enableAutoOnSave = 1
 
-# cat=triggers//20; type=string; label=Enabled doktypes: Comma-separated page doktypes that carry the reading-time fields (TCA field registration — this is global, TCA has no site context). The per-site setting readingTime.enabledDoktypes narrows which of these are actually calculated. Empty means active nowhere — enter your article doktype(s) here.
-enabledDoktypes =
-
-# cat=triggers//30; type=boolean; label=Require per-page opt-in: When enabled, a page additionally needs its "Calculate reading time" checkbox set, on top of the doktype gate.
+# cat=triggers//20; type=boolean; label=Require per-page opt-in: When enabled, a page additionally needs its "Calculate reading time" checkbox set, on top of the doktype activation. Which doktypes reading time applies to is configured in Page TSconfig (tx_readingtime.doktypes), not here.
 requirePerPageOptIn = 0

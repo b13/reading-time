@@ -58,10 +58,9 @@ final class SettingsFactoryTest extends UnitTestCase
      */
     public function fromGlobalsUsesExtensionConfigurationDefaults(): void
     {
-        $settings = $this->factory(['wordsPerMinute' => '250', 'enabledDoktypes' => '11,24'])->fromGlobals();
+        $settings = $this->factory(['wordsPerMinute' => '250'])->fromGlobals();
 
         self::assertSame(250, $settings->wordsPerMinute);
-        self::assertSame([11, 24], $settings->enabledDoktypes);
         self::assertSame(ReadingTimeSettings::MODE_TYPOSCRIPT, $settings->extractionMode);
         self::assertSame([0], $settings->colPosList);
     }
@@ -72,26 +71,25 @@ final class SettingsFactoryTest extends UnitTestCase
     public function siteSettingsOverrideGlobals(): void
     {
         $settings = $this->factory(['wordsPerMinute' => '200'])->fromSite(
-            $this->site(['wordsPerMinute' => 300, 'colPosList' => '1,0', 'enabledDoktypes' => '5'])
+            $this->site(['wordsPerMinute' => 300, 'colPosList' => '1,0', 'requirePerPageOptIn' => true])
         );
 
         self::assertSame(300, $settings->wordsPerMinute);
         self::assertSame([1, 0], $settings->colPosList);
-        self::assertSame([5], $settings->enabledDoktypes);
+        self::assertTrue($settings->requirePerPageOptIn);
     }
 
     /**
      * @test
      */
-    public function emptySiteDoktypesFallBackToGlobalList(): void
+    public function fallsBackToDefaultsForValuesTheSiteDoesNotSet(): void
     {
-        // The site ships reading-time settings but no doktype list of its own;
-        // the global TCA list must fill in so the calculation still runs.
-        $settings = $this->factory(['enabledDoktypes' => '11,24'])->fromSite(
-            $this->site(['wordsPerMinute' => 300, 'enabledDoktypes' => ''])
-        );
+        // The site only overrides wordsPerMinute; everything else uses the
+        // extension-configuration / documented defaults.
+        $settings = $this->factory()->fromSite($this->site(['wordsPerMinute' => 300]));
 
         self::assertSame(300, $settings->wordsPerMinute);
-        self::assertSame([11, 24], $settings->enabledDoktypes);
+        self::assertSame([0], $settings->colPosList);
+        self::assertSame(1, $settings->minMinutes);
     }
 }

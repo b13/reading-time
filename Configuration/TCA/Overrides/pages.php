@@ -14,11 +14,18 @@ defined('TYPO3') or die();
 (static function (): void {
     $ll = 'LLL:EXT:reading_time/Resources/Private/Language/locallang_db.xlf:';
 
+    // The fields are registered on all page types; this displayCond decides
+    // where they actually show, from the Page TSconfig list
+    // tx_readingtime.doktypes — so the "where" is a per-site / per-sitepackage
+    // concern, not a global list in the extension configuration.
+    $displayCond = 'USER:' . \B13\ReadingTime\Backend\FormEngine\ReadingTimeDisplayCondition::class . '->isActive';
+
     $columns = [
         'tx_readingtime_enable' => [
             'exclude' => true,
             'label' => $ll . 'pages.tx_readingtime_enable',
             'description' => $ll . 'pages.tx_readingtime_enable.description',
+            'displayCond' => $displayCond,
             'config' => [
                 'type' => 'check',
                 'renderType' => 'checkboxToggle',
@@ -29,6 +36,7 @@ defined('TYPO3') or die();
             'exclude' => true,
             'label' => $ll . 'pages.tx_readingtime_manual',
             'description' => $ll . 'pages.tx_readingtime_manual.description',
+            'displayCond' => $displayCond,
             'onChange' => 'reload',
             'config' => [
                 'type' => 'check',
@@ -44,6 +52,7 @@ defined('TYPO3') or die();
             'exclude' => true,
             'label' => $ll . 'pages.tx_readingtime_minutes',
             'description' => $ll . 'pages.tx_readingtime_minutes.description',
+            'displayCond' => $displayCond,
             'config' => [
                 'type' => 'number',
                 'size' => 10,
@@ -55,6 +64,7 @@ defined('TYPO3') or die();
         'tx_readingtime_words' => [
             'exclude' => true,
             'label' => $ll . 'pages.tx_readingtime_words',
+            'displayCond' => $displayCond,
             'config' => [
                 'type' => 'number',
                 'readOnly' => true,
@@ -63,6 +73,7 @@ defined('TYPO3') or die();
         'tx_readingtime_calculated_at' => [
             'exclude' => true,
             'label' => $ll . 'pages.tx_readingtime_calculated_at',
+            'displayCond' => $displayCond,
             'config' => [
                 'type' => 'datetime',
                 'readOnly' => true,
@@ -87,28 +98,9 @@ defined('TYPO3') or die();
         ]),
     ];
 
-    // Doktype scoping: the fields are only registered in the showitem of the
-    // configured doktypes, so on unrelated page types they never appear.
-    // The integrator lists the article doktype(s) in the extension configuration
-    // and mirrors them here, or overrides this in a project TCA override.
+    // Register the tab on ALL page types. The displayCond on the fields (above)
+    // collapses the whole palette/tab on pages whose doktype is not listed in
+    // the Page TSconfig tx_readingtime.doktypes, so nothing shows there.
     $tab = '--div--;' . $ll . 'pages.tab.reading_time,--palette--;;reading_time';
-
-    $enabledDoktypes = [];
-    try {
-        $raw = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(
-            \TYPO3\CMS\Core\Configuration\ExtensionConfiguration::class
-        )->get('reading_time', 'enabledDoktypes');
-        $enabledDoktypes = \TYPO3\CMS\Core\Utility\GeneralUtility::intExplode(',', (string)$raw, true);
-    } catch (\Throwable) {
-        // Extension not configured yet — fall back to no doktypes.
-    }
-
-    foreach ($enabledDoktypes as $doktype) {
-        \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes(
-            'pages',
-            $tab,
-            (string)$doktype,
-            'after:title'
-        );
-    }
+    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes('pages', $tab, '', 'after:title');
 })();

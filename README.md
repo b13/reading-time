@@ -48,12 +48,16 @@ Alternatively, select **Reading Time** directly in the site configuration's
 
 ## Quick Start
 
-1. Open **Settings → Extension Configuration → reading_time** and enter your
-   article page type(s) under **Enabled doktypes** (e.g. `1` for standard pages,
-   or a dedicated article doktype). The extension is inactive everywhere until
-   you do this.
-2. Open an article page → **Reading Time** tab. After saving content on the
-   page, the estimated minutes appear automatically.
+1. Tell the extension which page types reading time applies to, via Page
+   TSconfig (per site / sitepackage):
+
+   ```
+   tx_readingtime.doktypes = 11,24
+   ```
+
+   The extension is inactive everywhere until this list names a doktype.
+2. Open such a page → **Reading Time** tab. After saving content on the page,
+   the estimated minutes appear automatically.
 3. To set a fixed value, switch on **Set reading time manually** and type a
    number. The automatic calculation will no longer overwrite it.
 
@@ -127,13 +131,32 @@ The hardest invariant of the extension:
 - The **Recalculate** button still computes a fresh suggestion on a manual page,
   but only applies it after you confirm.
 
+## Where it applies (Page TSconfig)
+
+Which page types reading time applies to — both the visibility of the backend
+fields and the calculation — is decided by a single Page TSconfig list:
+
+```
+tx_readingtime.doktypes = 11,24
+```
+
+Ship it per site or per sitepackage (e.g. in your site set's `page.tsconfig`).
+Because TYPO3 merges Page TSconfig per page tree, **each sitepackage contributes
+its own doktypes** — there is no central, cross-sitepackage list in
+`settings.php`, and nothing to keep in sync. An empty/absent list means reading
+time is active nowhere for that tree.
+
+The fields themselves are registered on *all* page types; a `displayCond` on
+them reads this list and collapses the **Reading Time** tab everywhere it does
+not apply. The database columns exist on every page (they are cheap); only the
+form and the calculation follow the list.
+
 ## Configuration
 
-The behaviour is configured **per site** through the site set settings
-(`readingTime.*`) — editable in the *Sites* backend module or in
-`config/sites/<identifier>/settings.yaml`. This is what makes a multisite
-installation work: each site (and its editors) can have its own reading speed,
-content columns and enabled doktypes.
+The calculation behaviour is configured **per site** through the site set
+settings (`readingTime.*`) — editable in the *Sites* backend module or in
+`config/sites/<identifier>/settings.yaml`. Each site can have its own reading
+speed, content columns and extraction mode.
 
 | Site setting | Default | Description |
 |---|---|---|
@@ -145,7 +168,6 @@ content columns and enabled doktypes.
 | `readingTime.colPosList` | `0` | Main-content columns for modes A/C (e.g. `0` or `1,0`) |
 | `readingTime.enableAutoOnSave` | `true` | Recalculate automatically when content is saved |
 | `readingTime.requirePerPageOptIn` | `false` | Also require the per-page "Calculate" checkbox |
-| `readingTime.enabledDoktypes` | *(empty)* | Doktypes the calculation runs on for this site; empty inherits the global list below |
 
 Example `config/sites/main/settings.yaml`:
 
@@ -153,31 +175,21 @@ Example `config/sites/main/settings.yaml`:
 readingTime:
   wordsPerMinute: 200
   colPosList: '1,0'
-  enabledDoktypes: '11,24'
 ```
 
 `colPosList` values are a comma-separated list; their order does not matter —
 all words of the listed columns are summed.
 
-### Global fallback and field registration (Extension Configuration)
-
 TYPO3's Extension Configuration (Settings → Extension Configuration →
-reading_time) holds the **installation-wide fallback** for every setting above,
-used for sites that do not ship the site set. It additionally owns one thing
-that cannot be per-site: **`enabledDoktypes` governs the TCA field
-registration** — which page types carry the reading-time fields at all. TCA is
-built globally and has no site context, so this list is set once here (and can
-be adjusted in a project TCA override). The per-site `readingTime.enabledDoktypes`
-then only narrows *which of those* actually get calculated per site; left empty
-it inherits this global list.
+reading_time) holds the **installation-wide fallback** for these values, used
+for sites that do not ship the site set, plus the global `enableAutoOnSave` and
+`requirePerPageOptIn` toggles.
 
 ### Activation gate
 
-A page is active when its doktype is in the (per-site) enabled list **and** — if
-`requirePerPageOptIn` is on — its `tx_readingtime_enable` flag is set. Only then
-do the listeners calculate or write. In many setups the homepage shares doktype
-`1` with blog posts; a dedicated article doktype, the per-page opt-in, or a
-backend-layout discriminator keeps them apart.
+A page is active when its doktype is listed in `tx_readingtime.doktypes` **and**
+— if `requirePerPageOptIn` is on — its `tx_readingtime_enable` flag is set. Only
+then do the listeners calculate or write.
 
 ## Fields on `pages`
 

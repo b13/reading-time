@@ -39,7 +39,6 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
             colPosList: [0],
             enableAutoOnSave: true,
             requirePerPageOptIn: false,
-            enabledDoktypes: [],
         );
     }
 

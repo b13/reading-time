@@ -1,5 +1,5 @@
-"pages",,,,,,
-,"uid","pid","doktype","tx_readingtime_enable","tx_readingtime_manual","tx_readingtime_minutes"
-,1,0,1,0,0,0
-,2,0,1,0,1,7
-,3,0,254,0,0,0
+"pages",,,,,,,
+,"uid","pid","doktype","tx_readingtime_enable","tx_readingtime_manual","tx_readingtime_minutes","TSconfig"
+,1,0,1,0,0,0,"tx_readingtime.doktypes = 1"
+,2,0,1,0,1,7,"tx_readingtime.doktypes = 1"
+,3,0,254,0,0,0,"tx_readingtime.doktypes = 1"

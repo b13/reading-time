@@ -28,7 +28,6 @@ final class ReadingTimeSettings
 
     /**
      * @param list<int> $colPosList  Main-content columns for modes A and C.
-     * @param list<int> $enabledDoktypes  Doktypes the calculation runs on.
      */
     public function __construct(
         public readonly int $wordsPerMinute,
@@ -39,7 +38,6 @@ final class ReadingTimeSettings
         public readonly array $colPosList,
         public readonly bool $enableAutoOnSave,
         public readonly bool $requirePerPageOptIn,
-        public readonly array $enabledDoktypes,
     ) {
     }
 }

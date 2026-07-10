@@ -32,8 +32,9 @@ final class RecalculateControllerTest extends FunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // Activate doktype 1 so pages 1 and 2 pass the activation gate.
-        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['reading_time']['enabledDoktypes'] = '1';
+        // The fixture pages carry `tx_readingtime.doktypes = 1` as page TSconfig,
+        // so doktype-1 pages (1 and 2) pass the activation gate and page 3
+        // (doktype 254) does not.
         // The file-backed result cache survives between tests in a run.
         $this->get(CacheManager::class)->getCache('reading_time')->flush();
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/pages.csv');

@@ -55,9 +55,3 @@ settings:
     label: 'Require per-page opt-in'
     description: 'When enabled, a page additionally needs its "Calculate reading time" switch set to be active.'
     category: readingTime
-  readingTime.enabledDoktypes:
-    type: string
-    default: ''
-    label: 'Enabled doktypes (calculation)'
-    description: 'Comma-separated doktypes the calculation runs on for this site. Empty falls back to the global list from the extension configuration (which also governs where the backend fields appear).'
-    category: readingTime

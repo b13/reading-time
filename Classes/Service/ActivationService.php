@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace B13\ReadingTime\Service;
 
+use B13\ReadingTime\Configuration\PageDoktypeActivation;
 use B13\ReadingTime\Configuration\ReadingTimeSettings;
 use B13\ReadingTime\Configuration\SettingsFactory;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -19,28 +20,27 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 /**
  * Single source of truth for whether reading-time handling applies to a page.
  *
- * A page is "active" when its doktype is in the (per-site) enabled list AND —
- * when per-page opt-in is required — its tx_readingtime_enable flag is set.
+ * A page is "active" when its doktype is listed in the Page TSconfig
+ * `tx_readingtime.doktypes` AND — when per-page opt-in is required — its
+ * tx_readingtime_enable flag is set.
  */
 final class ActivationService
 {
     public function __construct(
         private readonly SettingsFactory $settingsFactory,
+        private readonly PageDoktypeActivation $doktypeActivation,
         private readonly ConnectionPool $connectionPool,
     ) {
     }
 
     /**
-     * @param array<string, mixed> $pageRecord A page row with at least doktype and tx_readingtime_enable.
+     * @param array<string, mixed> $pageRecord A page row with at least uid, doktype and tx_readingtime_enable.
      */
     public function isActive(array $pageRecord, ReadingTimeSettings $settings): bool
     {
-        if ($settings->enabledDoktypes === []) {
-            return false;
-        }
-
+        $pageId = (int)($pageRecord['uid'] ?? 0);
         $doktype = (int)($pageRecord['doktype'] ?? 0);
-        if (!in_array($doktype, $settings->enabledDoktypes, true)) {
+        if (!$this->doktypeActivation->isEnabled($pageId, $doktype)) {
             return false;
         }
 
