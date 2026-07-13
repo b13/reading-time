@@ -13,26 +13,54 @@ declare(strict_types=1);
 namespace B13\ReadingTime\Backend\FormEngine;
 
 use B13\ReadingTime\Configuration\PageDoktypeActivation;
+use B13\ReadingTime\Configuration\SettingsFactory;
 
 /**
- * TCA displayCond (USER type) that shows the reading-time fields only on pages
- * whose doktype is listed in the Page TSconfig `tx_readingtime.doktypes`.
+ * TCA displayCond (USER type) for the reading-time fields.
  *
- * The fields are registered on all page types; this condition — not a static
- * doktype list in TCA — decides where they actually appear, so the "where"
- * stays a per-site / per-sitepackage Page TSconfig concern.
+ * The fields are registered on all page types; these conditions — not a static
+ * doktype list in TCA — decide where they actually appear, so the "where" stays
+ * a per-site / per-sitepackage Page TSconfig concern.
  */
 final class ReadingTimeDisplayCondition
 {
     public function __construct(
         private readonly PageDoktypeActivation $doktypeActivation,
+        private readonly SettingsFactory $settingsFactory,
     ) {
     }
 
     /**
+     * Shown when the page's doktype is listed in tx_readingtime.doktypes.
+     *
      * @param array{record?: array<string, mixed>} $parameters
      */
     public function isActive(array $parameters): bool
+    {
+        [$pageId, $doktype] = $this->resolve($parameters);
+
+        return $this->doktypeActivation->isEnabled($pageId, $doktype);
+    }
+
+    /**
+     * Shown only when the doktype is active AND per-page opt-in is required for
+     * the page's site — otherwise the opt-in checkbox would be a no-op control.
+     *
+     * @param array{record?: array<string, mixed>} $parameters
+     */
+    public function isOptInVisible(array $parameters): bool
+    {
+        [$pageId, $doktype] = $this->resolve($parameters);
+
+        return $this->doktypeActivation->isEnabled($pageId, $doktype)
+            && $this->settingsFactory->fromPageId($pageId)->requirePerPageOptIn;
+    }
+
+    /**
+     * @param array{record?: array<string, mixed>} $parameters
+     * @return array{0: int, 1: int} [pageId, doktype]
+     */
+    private function resolve(array $parameters): array
     {
         $record = $parameters['record'] ?? [];
 
@@ -44,6 +72,6 @@ final class ReadingTimeDisplayCondition
         $uid = (int)($record['uid'] ?? 0);
         $pageId = $uid > 0 ? $uid : (int)($record['pid'] ?? 0);
 
-        return $this->doktypeActivation->isEnabled($pageId, $doktype);
+        return [$pageId, $doktype];
     }
 }

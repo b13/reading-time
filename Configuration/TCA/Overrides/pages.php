@@ -18,14 +18,18 @@ defined('TYPO3') or die();
     // where they actually show, from the Page TSconfig list
     // tx_readingtime.doktypes — so the "where" is a per-site / per-sitepackage
     // concern, not a global list in the extension configuration.
-    $displayCond = 'USER:' . \B13\ReadingTime\Backend\FormEngine\ReadingTimeDisplayCondition::class . '->isActive';
+    $condition = \B13\ReadingTime\Backend\FormEngine\ReadingTimeDisplayCondition::class;
+    $displayCond = 'USER:' . $condition . '->isActive';
+    // The per-page opt-in checkbox only makes sense where opt-in is required;
+    // otherwise it is a no-op control and only confuses editors.
+    $optInDisplayCond = 'USER:' . $condition . '->isOptInVisible';
 
     $columns = [
         'tx_readingtime_enable' => [
             'exclude' => true,
             'label' => $ll . 'pages.tx_readingtime_enable',
             'description' => $ll . 'pages.tx_readingtime_enable.description',
-            'displayCond' => $displayCond,
+            'displayCond' => $optInDisplayCond,
             'config' => [
                 'type' => 'check',
                 'renderType' => 'checkboxToggle',
@@ -98,9 +102,17 @@ defined('TYPO3') or die();
         ]),
     ];
 
-    // Register the tab on ALL page types. The displayCond on the fields (above)
-    // collapses the whole palette/tab on pages whose doktype is not listed in
-    // the Page TSconfig tx_readingtime.doktypes, so nothing shows there.
-    $tab = '--div--;' . $ll . 'pages.tab.reading_time,--palette--;;reading_time';
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes('pages', $tab, '', 'after:title');
+    // Add the palette to the existing Metadata tab of every page type, after
+    // the core metadata palettes. Placing it in a shared tab (rather than a new
+    // one inserted mid-showitem) avoids splitting the General tab. The
+    // displayCond on the fields collapses the palette on pages whose doktype is
+    // not listed in tx_readingtime.doktypes, so it shows only where it applies.
+    // If a project's page type has no "editorial" metadata palette, TYPO3
+    // appends the palette to the end of that type's showitem instead.
+    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes(
+        'pages',
+        '--palette--;;reading_time',
+        '',
+        'after:--palette--;;editorial'
+    );
 })();

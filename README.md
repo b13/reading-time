@@ -56,7 +56,7 @@ Alternatively, select **Reading Time** directly in the site configuration's
    ```
 
    The extension is inactive everywhere until this list names a doktype.
-2. Open such a page → **Reading Time** tab. After saving content on the page,
+2. Open such a page → **Metadata** tab → **Reading Time** section. After saving content on the page,
    the estimated minutes appear automatically.
 3. To set a fixed value, switch on **Set reading time manually** and type a
    number. The automatic calculation will no longer overwrite it.
@@ -146,10 +146,10 @@ its own doktypes** — there is no central, cross-sitepackage list in
 `settings.php`, and nothing to keep in sync. An empty/absent list means reading
 time is active nowhere for that tree.
 
-The fields themselves are registered on *all* page types; a `displayCond` on
-them reads this list and collapses the **Reading Time** tab everywhere it does
-not apply. The database columns exist on every page (they are cheap); only the
-form and the calculation follow the list.
+The fields themselves are registered on *all* page types (as a **Reading Time**
+section in the **Metadata** tab); a `displayCond` on them reads this list and
+hides the section everywhere it does not apply. The database columns exist on
+every page (they are cheap); only the form and the calculation follow the list.
 
 ## Configuration
 
@@ -195,8 +195,8 @@ then do the listeners calculate or write.
 
 | Field | Type | Purpose |
 |---|---|---|
-| `tx_readingtime_enable` | check | Optional per-page opt-in |
-| `tx_readingtime_manual` | check | "Set reading time manually" switch |
+| `tx_readingtime_enable` | check | Optional per-page opt-in — shown only when `requirePerPageOptIn` is active |
+| `tx_readingtime_manual` | check | "Set reading time manually" switch (off = automatic, on = manual) |
 | `tx_readingtime_minutes` | int | Reading time in minutes |
 | `tx_readingtime_words` | int | Last counted word count (transparency) |
 | `tx_readingtime_calculated_at` | datetime | Timestamp of the last calculation |

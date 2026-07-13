@@ -9,6 +9,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The reading-time fields now live as a **Reading Time** section in the core
+  **Metadata** tab instead of a dedicated tab inserted after the page title.
+  The dedicated tab split the General tab wherever a project had added its own
+  fields there; placing the palette in the shared Metadata tab avoids that.
+- The per-page opt-in checkbox (`tx_readingtime_enable`) is shown **only when
+  per-page opt-in is required** for the page's site (`requirePerPageOptIn`).
+  Where it is not required the checkbox did nothing, so editors now see only the
+  "Set reading time manually" switch (off = automatic, on = manual).
+
 - **Activation is now driven by Page TSconfig** `tx_readingtime.doktypes`
   instead of a doktype list in the extension configuration. The reading-time
   fields are registered on all page types and shown only where a `displayCond`
