@@ -58,7 +58,8 @@ class ReadingTimeRecalculate {
       if (hidden) {
         hidden.value = suggested;
       }
-      feedback.textContent = `${suggested} min`;
+      // The value is already shown in the field itself; no need to echo it.
+      feedback.textContent = "";
     } catch (e) {
       feedback.textContent = "Recalculation failed.";
     } finally {

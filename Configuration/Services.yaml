@@ -24,3 +24,8 @@ services:
   # injected when FormEngine resolves it via makeInstance().
   B13\ReadingTime\Backend\FormEngine\ReadingTimeDisplayCondition:
     public: true
+
+  # Public so the DataHandler save-trigger hook is built with its dependencies
+  # injected when DataHandler resolves it via makeInstance().
+  B13\ReadingTime\EventListener\RecalculateOnContentChange:
+    public: true

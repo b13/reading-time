@@ -94,6 +94,26 @@ Initial alpha release.
 
 ### Fixed
 
+- **500 error when saving records.** The DataHandler save-trigger hook
+  (`RecalculateOnContentChange`) is instantiated by TYPO3 via
+  `GeneralUtility::makeInstance()` with no arguments, so it must be a public
+  service for the container to supply its dependencies — otherwise saving any
+  record failed with "Too few arguments to …::__construct()". Added a
+  functional regression test that resolves the hook (and the other
+  makeInstance-built classes) through the container.
+
+### Changed (backend UX)
+
+- The reading-time fields now render as a **Reading Time** section inside the
+  core **Metadata** tab (via the field labels, mirroring the core elements) so
+  the minutes field has its own label aligned with "Counted words".
+- The recalculate control is now a compact **icon button** (`actions-refresh`,
+  as used by the slug field) instead of a wide text button.
+- The recalculated value is no longer echoed as redundant "X min" text below
+  the field — it already shows in the field itself.
+
+### Fixed (multilingual)
+
 - **Multilingual persistence.** The reading time for a translation is now
   written to the translated `pages` row (`l10n_parent` + `sys_language_uid`)
   instead of always to the default-language row. Previously translations kept
