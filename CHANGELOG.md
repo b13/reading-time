@@ -102,6 +102,16 @@ Initial alpha release.
   functional regression test that resolves the hook (and the other
   makeInstance-built classes) through the container.
 
+### Changed
+
+- The persister no longer writes on a cache rebuild when neither the word count
+  nor the minutes changed — the transparency timestamp is only refreshed when
+  something actually changed. Combined with the listener running only on a cache
+  miss, a page render causes zero database writes for unchanged content, so a
+  full cache flush on a high-traffic site does not create write load.
+- Added a description to the "Counted words" field so it lines up with the
+  minutes field (which already had one) in the form.
+
 ### Changed (backend UX)
 
 - The reading-time fields now render as a **Reading Time** section inside the

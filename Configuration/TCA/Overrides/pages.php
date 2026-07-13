@@ -68,6 +68,7 @@ defined('TYPO3') or die();
         'tx_readingtime_words' => [
             'exclude' => true,
             'label' => $ll . 'pages.tx_readingtime_words',
+            'description' => $ll . 'pages.tx_readingtime_words.description',
             'displayCond' => $displayCond,
             'config' => [
                 'type' => 'number',

@@ -80,9 +80,15 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
      */
     public function doesNotRewriteUnchangedMinutes(): void
     {
-        // Page 1 already at 0; calculating 0 again must not report a write.
+        // Page 1 already at 0 words / 0 minutes; calculating 0 again must not
+        // report a write and must not touch the row at all (no calculated_at).
         $written = $this->getPersister()->persist(1, 0, new ReadingTimeResult(0, 0), 1_700_000_000);
         self::assertFalse($written);
+        $row = $this->getConnectionPool()
+            ->getConnectionForTable('pages')
+            ->select(['tx_readingtime_calculated_at'], 'pages', ['uid' => 1])
+            ->fetchAssociative();
+        self::assertSame(0, (int)$row['tx_readingtime_calculated_at'], 'Nothing changed, so no write (calculated_at untouched).');
     }
 
     /**

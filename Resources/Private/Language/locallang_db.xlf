@@ -33,6 +33,9 @@
             <trans-unit id="pages.tx_readingtime_words">
                 <source>Counted words</source>
             </trans-unit>
+            <trans-unit id="pages.tx_readingtime_words.description">
+                <source>Number of words counted in the main content.</source>
+            </trans-unit>
             <trans-unit id="pages.tx_readingtime_calculated_at">
                 <source>Last calculated</source>
             </trans-unit>

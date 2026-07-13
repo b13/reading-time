@@ -55,22 +55,31 @@ final class ReadingTimePersister
         $targetUid = (int)$page['uid'];
         $isManual = (int)($page['tx_readingtime_manual'] ?? 0) === 1;
         $currentMinutes = (int)($page['tx_readingtime_minutes'] ?? 0);
+        $currentWords = (int)($page['tx_readingtime_words'] ?? 0);
+
+        $minutesChanged = !$isManual && $result->minutes !== $currentMinutes;
+        $wordsChanged = $result->words !== $currentWords;
+
+        // Nothing changed — skip the write entirely. This keeps a page render
+        // on a cache miss (the only time this runs, see the listener) free of
+        // database writes when the content has not actually changed, so even a
+        // full cache flush on a high-traffic site does not cause write load.
+        if (!$minutesChanged && !$wordsChanged) {
+            return false;
+        }
 
         $fields = [
             'tx_readingtime_words' => $result->words,
             'tx_readingtime_calculated_at' => $timestamp,
         ];
-
-        $minutesWritten = false;
-        if (!$isManual && $result->minutes !== $currentMinutes) {
+        if ($minutesChanged) {
             $fields['tx_readingtime_minutes'] = $result->minutes;
-            $minutesWritten = true;
         }
 
         $this->connectionPool
             ->getConnectionForTable('pages')
             ->update('pages', $fields, ['uid' => $targetUid]);
 
-        return $minutesWritten;
+        return $minutesChanged;
     }
 }
