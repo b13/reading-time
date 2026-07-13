@@ -45,7 +45,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
      */
     public function writesMinutesWhenManualFlagIsOff(): void
     {
-        $written = $this->getPersister()->persist(1, new ReadingTimeResult(5, 900), 1_700_000_000);
+        $written = $this->getPersister()->persist(1, 0, new ReadingTimeResult(5, 900), 1_700_000_000);
         self::assertTrue($written);
         self::assertSame(5, $this->fetchMinutes(1));
     }
@@ -55,7 +55,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
      */
     public function neverOverwritesMinutesWhenManualFlagIsOn(): void
     {
-        $written = $this->getPersister()->persist(2, new ReadingTimeResult(99, 18000), 1_700_000_000);
+        $written = $this->getPersister()->persist(2, 0, new ReadingTimeResult(99, 18000), 1_700_000_000);
         self::assertFalse($written);
         // Page 2 keeps its manually set value of 7.
         self::assertSame(7, $this->fetchMinutes(2));
@@ -66,7 +66,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
      */
     public function refreshesTransparencyFieldsEvenWhenManual(): void
     {
-        $this->getPersister()->persist(2, new ReadingTimeResult(99, 18000), 1_700_000_000);
+        $this->getPersister()->persist(2, 0, new ReadingTimeResult(99, 18000), 1_700_000_000);
         $row = $this->getConnectionPool()
             ->getConnectionForTable('pages')
             ->select(['tx_readingtime_words', 'tx_readingtime_calculated_at'], 'pages', ['uid' => 2])
@@ -81,7 +81,21 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
     public function doesNotRewriteUnchangedMinutes(): void
     {
         // Page 1 already at 0; calculating 0 again must not report a write.
-        $written = $this->getPersister()->persist(1, new ReadingTimeResult(0, 0), 1_700_000_000);
+        $written = $this->getPersister()->persist(1, 0, new ReadingTimeResult(0, 0), 1_700_000_000);
         self::assertFalse($written);
+    }
+
+    /**
+     * @test
+     */
+    public function writesToTheTranslationRowForALanguage(): void
+    {
+        // Page 1 has a translation (uid 10, sys_language_uid 1, l10n_parent 1).
+        $written = $this->getPersister()->persist(1, 1, new ReadingTimeResult(8, 1500), 1_700_000_000);
+        self::assertTrue($written);
+        // The translated row receives the value...
+        self::assertSame(8, $this->fetchMinutes(10));
+        // ...and the default-language row stays untouched.
+        self::assertSame(0, $this->fetchMinutes(1));
     }
 }

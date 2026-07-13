@@ -94,6 +94,12 @@ Initial alpha release.
 
 ### Fixed
 
+- **Multilingual persistence.** The reading time for a translation is now
+  written to the translated `pages` row (`l10n_parent` + `sys_language_uid`)
+  instead of always to the default-language row. Previously translations kept
+  0 min / 0 words while the default language overwrote its own row on every
+  language render. The persister and the recalculate controller resolve the
+  localized row via `ActivationService::fetchLocalizedPage()`.
 - TYPO3 v14 compatibility: the `AfterCacheableContentIsGeneratedEvent` listener
   no longer calls the removed `getController()` (it reads the rendered content
   via `getContent()` on v14 and falls back to the controller on v13) and the

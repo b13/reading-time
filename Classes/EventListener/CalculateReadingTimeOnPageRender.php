@@ -84,7 +84,7 @@ final class CalculateReadingTimeOnPageRender
         // persister will not write the minutes.
         $this->resultCache->store($pageId, $languageId, $result);
 
-        $this->persister->persist($pageId, $result, $this->now());
+        $this->persister->persist($pageId, $languageId, $result, $this->now());
     }
 
     private function resolvePageId(ServerRequestInterface $request): int

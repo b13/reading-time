@@ -14,7 +14,6 @@ namespace B13\ReadingTime\Service;
 
 use B13\ReadingTime\Dto\ReadingTimeResult;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Writes the calculated reading time into the page record.
@@ -39,16 +38,21 @@ final class ReadingTimePersister
     }
 
     /**
-     * Persists the result for the given page/language. Respects the manual
+     * Persists the result for the given page and language. Respects the manual
      * flag. Returns true when the minutes field was written.
+     *
+     * The value is written to the row of the requested language: for language 0
+     * that is the page itself, for a translation the localized row. Each
+     * language therefore keeps its own reading time and manual flag.
      */
-    public function persist(int $pageId, ReadingTimeResult $result, int $timestamp): bool
+    public function persist(int $pageId, int $languageId, ReadingTimeResult $result, int $timestamp): bool
     {
-        $page = $this->activationService->fetchPage($pageId);
+        $page = $this->activationService->fetchLocalizedPage($pageId, $languageId);
         if ($page === null) {
             return false;
         }
 
+        $targetUid = (int)$page['uid'];
         $isManual = (int)($page['tx_readingtime_manual'] ?? 0) === 1;
         $currentMinutes = (int)($page['tx_readingtime_minutes'] ?? 0);
 
@@ -65,29 +69,8 @@ final class ReadingTimePersister
 
         $this->connectionPool
             ->getConnectionForTable('pages')
-            ->update('pages', $fields, ['uid' => $pageId]);
+            ->update('pages', $fields, ['uid' => $targetUid]);
 
         return $minutesWritten;
-    }
-
-    /**
-     * Forces the minutes value onto a page regardless of the manual flag.
-     * Used only by the backend "recalculate" button after the editor has
-     * confirmed overwriting a manual value.
-     */
-    public function forceMinutes(int $pageId, ReadingTimeResult $result, int $timestamp): void
-    {
-        $this->connectionPool
-            ->getConnectionForTable('pages')
-            ->update('pages', [
-                'tx_readingtime_minutes' => $result->minutes,
-                'tx_readingtime_words' => $result->words,
-                'tx_readingtime_calculated_at' => $timestamp,
-            ], ['uid' => $pageId]);
-    }
-
-    public static function create(): self
-    {
-        return GeneralUtility::makeInstance(self::class);
     }
 }

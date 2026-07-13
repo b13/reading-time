@@ -26,6 +26,16 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  */
 final class ActivationService
 {
+    private const PAGE_FIELDS = [
+        'uid',
+        'doktype',
+        'sys_language_uid',
+        'tx_readingtime_enable',
+        'tx_readingtime_manual',
+        'tx_readingtime_minutes',
+        'tx_readingtime_words',
+    ];
+
     public function __construct(
         private readonly SettingsFactory $settingsFactory,
         private readonly PageDoktypeActivation $doktypeActivation,
@@ -66,11 +76,42 @@ final class ActivationService
         $queryBuilder->getRestrictions()->removeAll();
 
         $row = $queryBuilder
-            ->select('uid', 'doktype', 'sys_language_uid', 'tx_readingtime_enable', 'tx_readingtime_manual', 'tx_readingtime_minutes', 'tx_readingtime_words')
+            ->select(...self::PAGE_FIELDS)
             ->from('pages')
             ->where(
                 $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($pageId, \Doctrine\DBAL\ParameterType::INTEGER)),
             )
+            ->executeQuery()
+            ->fetchAssociative();
+
+        return $row !== false ? $row : null;
+    }
+
+    /**
+     * Fetches the page row for a specific language. Reading-time values live on
+     * the translated row, so language > 0 resolves the translation of $pageId
+     * (l10n_parent = $pageId, sys_language_uid = $languageId) rather than the
+     * default-language row.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function fetchLocalizedPage(int $pageId, int $languageId): ?array
+    {
+        if ($languageId === 0) {
+            return $this->fetchPage($pageId);
+        }
+
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('pages');
+        $queryBuilder->getRestrictions()->removeAll();
+
+        $row = $queryBuilder
+            ->select(...self::PAGE_FIELDS)
+            ->from('pages')
+            ->where(
+                $queryBuilder->expr()->eq('l10n_parent', $queryBuilder->createNamedParameter($pageId, \Doctrine\DBAL\ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq('sys_language_uid', $queryBuilder->createNamedParameter($languageId, \Doctrine\DBAL\ParameterType::INTEGER)),
+            )
+            ->setMaxResults(1)
             ->executeQuery()
             ->fetchAssociative();
 

@@ -58,9 +58,10 @@ final class RecalculateController
 
         $success = $this->internalRequestService->triggerRecalculation($pageId, $languageId);
 
-        // Re-read the freshly persisted value (unchanged on a manual page) and
-        // the freshly computed suggestion the render listener cached.
-        $page = $this->activationService->fetchPage($pageId);
+        // Re-read the freshly persisted value from the row of the requested
+        // language (a translation keeps its own value), plus the freshly
+        // computed suggestion the render listener cached.
+        $page = $this->activationService->fetchLocalizedPage($pageId, $languageId) ?? $page;
         $isManual = (int)($page['tx_readingtime_manual'] ?? 0) === 1;
         $persistedMinutes = (int)($page['tx_readingtime_minutes'] ?? 0);
         $suggested = $this->resultCache->fetch($pageId, $languageId);
