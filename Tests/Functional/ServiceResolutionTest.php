@@ -14,7 +14,10 @@ namespace B13\ReadingTime\Tests\Functional;
 
 use B13\ReadingTime\Backend\Controller\RecalculateController;
 use B13\ReadingTime\Backend\FormEngine\ReadingTimeDisplayCondition;
-use B13\ReadingTime\EventListener\RecalculateOnContentChange;
+use B13\ReadingTime\Hooks\DataHandlerHook;
+use B13\ReadingTime\Middleware\RecalculationRequestAuthenticator;
+use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Console\CommandRegistry;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -29,22 +32,18 @@ final class ServiceResolutionTest extends FunctionalTestCase
 {
     protected array $testExtensionsToLoad = ['b13/reading-time'];
 
-    /**
-     * @test
-     */
+    #[Test]
     public function dataHandlerHookResolvesWithDependencies(): void
     {
         // Regression: the save-trigger hook is created by DataHandler via
         // makeInstance() with no arguments and must still receive its 4 deps.
         self::assertInstanceOf(
-            RecalculateOnContentChange::class,
-            GeneralUtility::makeInstance(RecalculateOnContentChange::class)
+            DataHandlerHook::class,
+            GeneralUtility::makeInstance(DataHandlerHook::class)
         );
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function backendRouteTargetsResolveWithDependencies(): void
     {
         self::assertInstanceOf(
@@ -55,5 +54,20 @@ final class ServiceResolutionTest extends FunctionalTestCase
             ReadingTimeDisplayCondition::class,
             GeneralUtility::makeInstance(ReadingTimeDisplayCondition::class)
         );
+    }
+
+    #[Test]
+    public function middlewareResolvesFromTheContainer(): void
+    {
+        self::assertInstanceOf(
+            RecalculationRequestAuthenticator::class,
+            $this->get(RecalculationRequestAuthenticator::class)
+        );
+    }
+
+    #[Test]
+    public function recalculateCommandIsRegistered(): void
+    {
+        self::assertTrue($this->get(CommandRegistry::class)->has('reading-time:recalculate'));
     }
 }

@@ -23,16 +23,16 @@ defined('TYPO3') or die();
     // Cache holding the most recently calculated result per page+language.
     // Uses a persistent file backend so the value computed during the internal
     // frontend subrequest survives into the backend AJAX process that reads it
-    // back as the "suggested" value (see RecalculateController). The TypoScript
-    // for extraction mode A now ships as a site set (Configuration/Sets).
+    // back as the "suggested" value (see RecalculateController).
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['reading_time'] ??= [
         'frontend' => \TYPO3\CMS\Core\Cache\Frontend\VariableFrontend::class,
         'backend' => \TYPO3\CMS\Core\Cache\Backend\SimpleFileBackend::class,
     ];
 
-    // Save trigger: recalculate the reading time of a page when its content changes.
-    // The DataHandler hook is available in both v13 and v14; the listener wraps it so
-    // a future migration to a PSR-14 event stays contained.
+    // Save trigger: recalculate the reading time of a page when its content is
+    // created, changed, moved, copied, deleted, or restored.
     $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass'][1718000000]
-        = \B13\ReadingTime\EventListener\RecalculateOnContentChange::class;
+        = \B13\ReadingTime\Hooks\DataHandlerHook::class;
+    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass'][1718000000]
+        = \B13\ReadingTime\Hooks\DataHandlerHook::class;
 })();

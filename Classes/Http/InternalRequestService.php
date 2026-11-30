@@ -13,36 +13,37 @@ declare(strict_types=1);
 namespace B13\ReadingTime\Http;
 
 use Psr\Log\LoggerInterface;
-use TYPO3\CMS\Core\Crypto\HashService;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Site\SiteFinder;
 
 /**
- * Fires a cache-bypassing internal frontend subrequest for a page + language.
+ * Sends the recalculation request for a page and language to the frontend.
  *
- * This funnels every recalculation trigger (content save, backend button)
- * through the single source of truth — the frontend render listener — so the
- * value is computed exactly once and lands in the backend right after saving.
- *
- * The request carries a signed token header the render listener checks before
- * forcing a recalculation, so the endpoint cannot be abused from outside.
+ * Every recalculation trigger (content save, backend button) goes through the
+ * frontend render listener, so the value is computed in exactly one place and
+ * from the content as the frontend really renders it. The request carries a
+ * signed, short-lived token; the RecalculationRequestAuthenticator middleware
+ * disables the page cache for it and the render listener only calculates for
+ * such a request.
  */
 final class InternalRequestService
 {
-    public const TOKEN_HEADER = 'X-Reading-Time-Token';
-    private const TOKEN_SCOPE = 'reading_time/internal-request';
+    private const CONNECT_TIMEOUT = 3;
+    private const TIMEOUT = 10;
 
     public function __construct(
         private readonly RequestFactory $requestFactory,
         private readonly SiteFinder $siteFinder,
-        private readonly HashService $hashService,
+        private readonly RecalculationToken $token,
+        private readonly Context $context,
         private readonly LoggerInterface $logger,
     ) {
     }
 
     /**
      * Triggers a recalculation render for the given page and language.
-     * Returns true when the subrequest completed successfully.
+     * Returns true when the frontend answered the request successfully.
      */
     public function triggerRecalculation(int $pageId, int $languageId): bool
     {
@@ -51,33 +52,52 @@ final class InternalRequestService
             return false;
         }
 
+        $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp', time());
+
         try {
             $response = $this->requestFactory->request($url, 'GET', [
                 'headers' => [
-                    self::TOKEN_HEADER => $this->createToken($pageId, $languageId),
-                    'Cache-Control' => 'no-cache',
+                    RecalculationToken::HEADER => $this->token->create($pageId, $languageId, $now),
                 ],
-                'allow_redirects' => true,
-                'timeout' => 10,
+                // Follows e.g. an http → https or trailing-slash redirect of the site.
+                'allow_redirects' => ['max' => 3, 'protocols' => ['http', 'https']],
+                'connect_timeout' => self::CONNECT_TIMEOUT,
+                'timeout' => self::TIMEOUT,
+                'http_errors' => false,
             ]);
-            return $response->getStatusCode() >= 200 && $response->getStatusCode() < 400;
+            $status = $response->getStatusCode();
+            if ($status >= 200 && $status < 300) {
+                return true;
+            }
+            $this->logger->warning('Reading-time recalculation request for page {page} answered with HTTP {status}', [
+                'page' => $pageId,
+                'status' => $status,
+            ]);
         } catch (\Throwable $e) {
-            $this->logger->warning('Reading-time subrequest failed for page {page}: {message}', [
+            $this->logger->warning('Reading-time recalculation request for page {page} failed: {message}', [
                 'page' => $pageId,
                 'message' => $e->getMessage(),
             ]);
-            return false;
         }
+        return false;
     }
 
-    public function createToken(int $pageId, int $languageId): string
+    /**
+     * Returns the ids of all languages of the site the page belongs to.
+     *
+     * @return list<int>
+     */
+    public function getLanguageIds(int $pageId): array
     {
-        return $this->hashService->hmac($pageId . ':' . $languageId, self::TOKEN_SCOPE);
-    }
-
-    public function isValidToken(string $token, int $pageId, int $languageId): bool
-    {
-        return hash_equals($this->createToken($pageId, $languageId), $token);
+        try {
+            $site = $this->siteFinder->getSiteByPageId($pageId);
+        } catch (\Throwable) {
+            return [];
+        }
+        return array_values(array_map(
+            static fn ($language): int => $language->getLanguageId(),
+            $site->getLanguages()
+        ));
     }
 
     private function resolveUrl(int $pageId, int $languageId): ?string
@@ -86,14 +106,19 @@ final class InternalRequestService
             $site = $this->siteFinder->getSiteByPageId($pageId);
             // Throws for an unknown language id; caught below.
             $language = $site->getLanguageById($languageId);
+            $uri = $site->getRouter()->generateUri($pageId, ['_language' => $language]);
         } catch (\Throwable) {
             return null;
         }
 
-        $uri = $site->getRouter()->generateUri(
-            $pageId,
-            ['_language' => $language],
-        );
+        // A site base without a host ("/") yields a relative URL, which cannot be
+        // requested from the server. Give up early instead of failing slowly.
+        if ($uri->getScheme() === '' || $uri->getHost() === '') {
+            $this->logger->notice('Reading-time recalculation skipped for page {page}: the site base has no absolute URL', [
+                'page' => $pageId,
+            ]);
+            return null;
+        }
 
         return (string)$uri;
     }

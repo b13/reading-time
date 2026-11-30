@@ -1,0 +1,4 @@
+"pages",,,,,,,,,,
+,"uid","pid","doktype","is_siteroot","slug","title","tx_readingtime_manual","tx_readingtime_minutes","TSconfig"
+,1,0,1,1,"/","Root",0,0,"tx_readingtime.doktypes = 1"
+,2,1,1,0,"/manual","Manual",1,7,""
