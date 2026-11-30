@@ -15,6 +15,7 @@ namespace B13\ReadingTime\Tests\Unit\Configuration;
 use B13\ReadingTime\Configuration\ExtensionConfiguration;
 use B13\ReadingTime\Configuration\ReadingTimeSettings;
 use B13\ReadingTime\Configuration\SettingsFactory;
+use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration as CoreExtensionConfiguration;
 use TYPO3\CMS\Core\Site\Entity\Site;
@@ -53,9 +54,7 @@ final class SettingsFactoryTest extends UnitTestCase
         return new Site('test', 1, [], SiteSettings::createFromSettingsTree(['readingTime' => $tree]));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function fromGlobalsUsesExtensionConfigurationDefaults(): void
     {
         $settings = $this->factory(['wordsPerMinute' => '250'])->fromGlobals();
@@ -65,9 +64,7 @@ final class SettingsFactoryTest extends UnitTestCase
         self::assertSame([0], $settings->colPosList);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function siteSettingsOverrideGlobals(): void
     {
         $settings = $this->factory(['wordsPerMinute' => '200'])->fromSite(
@@ -79,9 +76,7 @@ final class SettingsFactoryTest extends UnitTestCase
         self::assertTrue($settings->requirePerPageOptIn);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function fallsBackToDefaultsForValuesTheSiteDoesNotSet(): void
     {
         // The site only overrides wordsPerMinute; everything else uses the

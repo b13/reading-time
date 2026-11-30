@@ -14,6 +14,7 @@ namespace B13\ReadingTime\Tests\Unit\Service;
 
 use B13\ReadingTime\Configuration\ReadingTimeSettings;
 use B13\ReadingTime\Service\ReadingTimeCalculator;
+use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 final class ReadingTimeCalculatorTest extends UnitTestCase
@@ -42,9 +43,7 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
         );
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function countsWordsMultibyteSafe(): void
     {
         $calculator = $this->calculator();
@@ -53,9 +52,7 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
         self::assertSame(2, $calculator->countWords('日本語 テスト'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function emptyTextWithoutImagesYieldsZero(): void
     {
         $result = $this->calculator()->calculate('', $this->settings());
@@ -63,9 +60,7 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
         self::assertSame(0, $result->words);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function shortTextIsRaisedToMinimumMinutes(): void
     {
         // 10 words at 200 wpm = 3 seconds → ceil to 1 minute floor.
@@ -74,9 +69,7 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
         self::assertSame(1, $result->minutes);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function roundsUpToWholeMinutes(): void
     {
         // 250 words at 200 wpm = 75 seconds → ceil to 2 minutes.
@@ -86,9 +79,7 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
         self::assertSame(2, $result->minutes);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function honoursConfiguredWordsPerMinute(): void
     {
         $text = implode(' ', array_fill(0, 300, 'word'));
@@ -97,9 +88,7 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
         self::assertSame(1, $result->minutes);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function addsImageSurchargeWhenConfigured(): void
     {
         // 200 words = 60s, plus 3 images * 12s = 36s → 96s → ceil to 2 minutes.
@@ -108,9 +97,7 @@ final class ReadingTimeCalculatorTest extends UnitTestCase
         self::assertSame(2, $result->minutes);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function imagesAloneStillProduceMinimumMinutes(): void
     {
         $result = $this->calculator()->calculate('', $this->settings(['imageSeconds' => 12]), 2);

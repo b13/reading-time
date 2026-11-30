@@ -19,19 +19,15 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Typed wrapper around TYPO3's ExtensionConfiguration for the reading_time
- * extension. Centralizes defaults so a fresh install works without
- * LocalConfiguration entries.
+ * extension. Centralizes defaults so a fresh install works without any
+ * extension configuration being saved.
  */
 final class ExtensionConfiguration
 {
-    public const MODE_TYPOSCRIPT = 'typoscript';
-    public const MODE_SELECTOR = 'selector';
-    public const MODE_FIELDS = 'fields';
-
     public const DEFAULT_WORDS_PER_MINUTE = 200;
     public const DEFAULT_MIN_MINUTES = 1;
     public const DEFAULT_IMAGE_SECONDS = 0;
-    public const DEFAULT_EXTRACTION_MODE = self::MODE_TYPOSCRIPT;
+    public const DEFAULT_EXTRACTION_MODE = ReadingTimeSettings::MODE_TYPOSCRIPT;
     public const DEFAULT_CSS_SELECTOR = 'main';
     public const DEFAULT_COLPOS_LIST = '0';
     public const DEFAULT_ENABLE_AUTO_ON_SAVE = true;
@@ -63,7 +59,7 @@ final class ExtensionConfiguration
     public function getExtractionMode(): string
     {
         $value = (string)$this->get('extractionMode', self::DEFAULT_EXTRACTION_MODE);
-        return in_array($value, [self::MODE_TYPOSCRIPT, self::MODE_SELECTOR, self::MODE_FIELDS], true)
+        return in_array($value, [ReadingTimeSettings::MODE_TYPOSCRIPT, ReadingTimeSettings::MODE_SELECTOR, ReadingTimeSettings::MODE_FIELDS], true)
             ? $value
             : self::DEFAULT_EXTRACTION_MODE;
     }

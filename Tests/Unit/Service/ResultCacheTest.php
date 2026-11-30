@@ -14,6 +14,7 @@ namespace B13\ReadingTime\Tests\Unit\Service;
 
 use B13\ReadingTime\Dto\ReadingTimeResult;
 use B13\ReadingTime\Service\ResultCache;
+use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
@@ -35,9 +36,7 @@ final class ResultCacheTest extends UnitTestCase
         return new ResultCache($cacheManager);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function storedResultIsReturnedForSamePageAndLanguage(): void
     {
         $cache = $this->buildCache();
@@ -49,17 +48,13 @@ final class ResultCacheTest extends UnitTestCase
         self::assertSame(1100, $result->words);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function fetchReturnsNullForUnknownPage(): void
     {
         self::assertNull($this->buildCache()->fetch(99, 0));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function resultsAreKeyedPerLanguage(): void
     {
         $cache = $this->buildCache();
