@@ -14,6 +14,7 @@ namespace B13\ReadingTime\Tests\Functional\Service;
 
 use B13\ReadingTime\Dto\ReadingTimeResult;
 use B13\ReadingTime\Service\ReadingTimePersister;
+use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 final class ReadingTimePersisterTest extends FunctionalTestCase
@@ -40,9 +41,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
         return (int)($row['tx_readingtime_minutes'] ?? -1);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function writesMinutesWhenManualFlagIsOff(): void
     {
         $written = $this->getPersister()->persist(1, 0, new ReadingTimeResult(5, 900), 1_700_000_000);
@@ -50,9 +49,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
         self::assertSame(5, $this->fetchMinutes(1));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function neverOverwritesMinutesWhenManualFlagIsOn(): void
     {
         $written = $this->getPersister()->persist(2, 0, new ReadingTimeResult(99, 18000), 1_700_000_000);
@@ -61,9 +58,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
         self::assertSame(7, $this->fetchMinutes(2));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function refreshesTransparencyFieldsEvenWhenManual(): void
     {
         $this->getPersister()->persist(2, 0, new ReadingTimeResult(99, 18000), 1_700_000_000);
@@ -75,9 +70,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
         self::assertSame(1_700_000_000, (int)$row['tx_readingtime_calculated_at']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function doesNotRewriteUnchangedMinutes(): void
     {
         // Page 1 already at 0 words / 0 minutes; calculating 0 again must not
@@ -91,9 +84,7 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
         self::assertSame(0, (int)$row['tx_readingtime_calculated_at'], 'Nothing changed, so no write (calculated_at untouched).');
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function writesToTheTranslationRowForALanguage(): void
     {
         // Page 1 has a translation (uid 10, sys_language_uid 1, l10n_parent 1).
@@ -103,5 +94,11 @@ final class ReadingTimePersisterTest extends FunctionalTestCase
         self::assertSame(8, $this->fetchMinutes(10));
         // ...and the default-language row stays untouched.
         self::assertSame(0, $this->fetchMinutes(1));
+        // A deleted translation of the same page (uid 9) is never written to.
+        $deleted = $this->getConnectionPool()
+            ->getConnectionForTable('pages')
+            ->executeQuery('SELECT tx_readingtime_minutes FROM pages WHERE uid = 9')
+            ->fetchOne();
+        self::assertSame(0, (int)$deleted);
     }
 }

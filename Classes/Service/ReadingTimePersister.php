@@ -68,18 +68,29 @@ final class ReadingTimePersister
             return false;
         }
 
+        $connection = $this->connectionPool->getConnectionForTable('pages');
         $fields = [
             'tx_readingtime_words' => $result->words,
             'tx_readingtime_calculated_at' => $timestamp,
         ];
+
         if ($minutesChanged) {
-            $fields['tx_readingtime_minutes'] = $result->minutes;
+            // The manual flag is part of the condition, so an editor switching
+            // to manual between the read above and this write always wins.
+            $affected = $connection->update(
+                'pages',
+                $fields + ['tx_readingtime_minutes' => $result->minutes],
+                ['uid' => $targetUid, 'tx_readingtime_manual' => 0]
+            );
+            if ($affected > 0) {
+                return true;
+            }
+            if (!$wordsChanged) {
+                return false;
+            }
         }
 
-        $this->connectionPool
-            ->getConnectionForTable('pages')
-            ->update('pages', $fields, ['uid' => $targetUid]);
-
-        return $minutesChanged;
+        $connection->update('pages', $fields, ['uid' => $targetUid]);
+        return false;
     }
 }

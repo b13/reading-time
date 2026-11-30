@@ -1,6 +1,7 @@
 "pages",,,,,,,,,
-,"uid","pid","doktype","sys_language_uid","l10n_parent","tx_readingtime_enable","tx_readingtime_manual","tx_readingtime_minutes","TSconfig"
-,1,0,1,0,0,0,0,0,"tx_readingtime.doktypes = 1"
-,2,0,1,0,0,0,1,7,"tx_readingtime.doktypes = 1"
-,3,0,254,0,0,0,0,0,"tx_readingtime.doktypes = 1"
-,10,0,1,1,1,0,0,0,"tx_readingtime.doktypes = 1"
+,"uid","pid","doktype","sys_language_uid","l10n_parent","tx_readingtime_enable","tx_readingtime_manual","tx_readingtime_minutes","TSconfig","deleted"
+,1,0,1,0,0,0,0,0,"tx_readingtime.doktypes = 1",0
+,2,0,1,0,0,0,1,7,"tx_readingtime.doktypes = 1",0
+,3,0,254,0,0,0,0,0,"tx_readingtime.doktypes = 1",0
+,9,0,1,1,1,0,0,0,"tx_readingtime.doktypes = 1",1
+,10,0,1,1,1,0,0,0,"tx_readingtime.doktypes = 1",0

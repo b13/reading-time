@@ -34,6 +34,7 @@ final class ActivationService
         'tx_readingtime_manual',
         'tx_readingtime_minutes',
         'tx_readingtime_words',
+        'l10n_parent',
     ];
 
     public function __construct(
@@ -110,7 +111,12 @@ final class ActivationService
             ->where(
                 $queryBuilder->expr()->eq('l10n_parent', $queryBuilder->createNamedParameter($pageId, \Doctrine\DBAL\ParameterType::INTEGER)),
                 $queryBuilder->expr()->eq('sys_language_uid', $queryBuilder->createNamedParameter($languageId, \Doctrine\DBAL\ParameterType::INTEGER)),
+                // Live, not deleted: a deleted translation or a workspace version
+                // must never receive or provide the value.
+                $queryBuilder->expr()->eq('deleted', $queryBuilder->createNamedParameter(0, \Doctrine\DBAL\ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq('t3ver_wsid', $queryBuilder->createNamedParameter(0, \Doctrine\DBAL\ParameterType::INTEGER)),
             )
+            ->orderBy('uid')
             ->setMaxResults(1)
             ->executeQuery()
             ->fetchAssociative();
