@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace B13\ReadingTime\Tests\Unit\Service;
 
 use B13\ReadingTime\Service\ContentExtractor;
+use PHPUnit\Framework\Attributes\Test;
+use Psr\Log\NullLogger;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -20,12 +22,10 @@ final class ContentExtractorTest extends UnitTestCase
 {
     private function buildExtractor(): ContentExtractor
     {
-        return new ContentExtractor($this->createMock(ConnectionPool::class));
+        return new ContentExtractor($this->createMock(ConnectionPool::class), new NullLogger());
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function normalizeStripsTagsDecodesEntitiesAndCollapsesWhitespace(): void
     {
         $extractor = $this->buildExtractor();
@@ -33,9 +33,7 @@ final class ContentExtractorTest extends UnitTestCase
         self::assertSame('Hello world & friends', $extractor->normalize($html));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function normalizeDropsScriptAndStyleContent(): void
     {
         $extractor = $this->buildExtractor();
@@ -43,9 +41,7 @@ final class ContentExtractorTest extends UnitTestCase
         self::assertSame('Visible', $extractor->normalize($html));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function countImagesCountsImgTags(): void
     {
         $extractor = $this->buildExtractor();
@@ -54,23 +50,75 @@ final class ContentExtractorTest extends UnitTestCase
         self::assertSame(0, $extractor->countImages('<p>no images</p>'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function extractFromHtmlReadsSelectedNodeOnly(): void
     {
         $extractor = $this->buildExtractor();
         $html = '<body><nav>Skip me</nav><main><p>Keep this text</p></main><aside>Sidebar</aside></body>';
-        self::assertSame('Keep this text', $extractor->extractFromHtml($html, 'main'));
+        self::assertSame('Keep this text', $extractor->normalize((string)$extractor->extractFromHtml($html, 'main')));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function extractFromHtmlSupportsClassSelector(): void
     {
         $extractor = $this->buildExtractor();
         $html = '<div class="sidebar">Nope</div><div class="main-content">Yes please</div>';
-        self::assertSame('Yes please', $extractor->extractFromHtml($html, '.main-content'));
+        self::assertSame('Yes please', $extractor->normalize((string)$extractor->extractFromHtml($html, '.main-content')));
+    }
+
+    #[Test]
+    public function extractFromHtmlSupportsIdSelector(): void
+    {
+        $extractor = $this->buildExtractor();
+        $html = '<div id="nav">Nope</div><div id="content">Counted words</div>';
+        self::assertSame('Counted words', $extractor->normalize((string)$extractor->extractFromHtml($html, '#content')));
+    }
+
+    #[Test]
+    public function extractFromHtmlRejectsUnsupportedSelectors(): void
+    {
+        $extractor = $this->buildExtractor();
+        $html = '<main><article class="text">Body</article></main>';
+        self::assertNull($extractor->extractFromHtml($html, 'main article'));
+        self::assertNull($extractor->extractFromHtml($html, 'main > article'));
+        self::assertNull($extractor->extractFromHtml($html, 'article.text'));
+    }
+
+    #[Test]
+    public function extractFromHtmlReturnsNullWhenNothingMatches(): void
+    {
+        $extractor = $this->buildExtractor();
+        self::assertNull($extractor->extractFromHtml('<div>Only a div</div>', 'main'));
+    }
+
+    #[Test]
+    public function extractFromHtmlKeepsImagesOfTheSelectedNodeOnly(): void
+    {
+        $extractor = $this->buildExtractor();
+        $html = '<header><img src="logo.svg"></header><main><p>Text</p><img src="a.jpg"></main><footer><img src="f.png"></footer>';
+        self::assertSame(1, $extractor->countImages((string)$extractor->extractFromHtml($html, 'main')));
+    }
+
+    #[Test]
+    public function normalizeKeepsWordsOfAdjacentBlocksApart(): void
+    {
+        $extractor = $this->buildExtractor();
+        self::assertSame('One Two Three', $extractor->normalize('<p>One</p><p>Two</p><div>Three</div>'));
+    }
+
+    #[Test]
+    public function applyColPosListReplacesThePlaceholder(): void
+    {
+        $extractor = $this->buildExtractor();
+        $conf = ['select.' => ['where' => '{#colPos} IN (' . ContentExtractor::COLPOS_MARKER . ')']];
+        self::assertSame('{#colPos} IN (1,0)', $extractor->applyColPosList($conf, [1, 0])['select.']['where']);
+    }
+
+    #[Test]
+    public function applyColPosListKeepsAProjectWhereClause(): void
+    {
+        $extractor = $this->buildExtractor();
+        $conf = ['select.' => ['where' => '{#colPos} IN (0,3)']];
+        self::assertSame('{#colPos} IN (0,3)', $extractor->applyColPosList($conf, [1])['select.']['where']);
     }
 }
