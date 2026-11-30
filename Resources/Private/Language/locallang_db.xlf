@@ -3,9 +3,6 @@
     <file source-language="en" datatype="plaintext" original="messages" date="2026-06-22T00:00:00Z" product-name="reading_time">
         <header/>
         <body>
-            <trans-unit id="pages.tab.reading_time">
-                <source>Reading Time</source>
-            </trans-unit>
             <trans-unit id="pages.palette.reading_time">
                 <source>Reading Time</source>
             </trans-unit>
@@ -37,7 +34,7 @@
                 <source>Number of words counted in the main content.</source>
             </trans-unit>
             <trans-unit id="pages.tx_readingtime_calculated_at">
-                <source>Last calculated</source>
+                <source>Last changed</source>
             </trans-unit>
             <trans-unit id="button.recalculate">
                 <source>Recalculate reading time</source>

@@ -15,6 +15,7 @@ namespace B13\ReadingTime\Tests\Functional\Backend\Controller;
 use B13\ReadingTime\Backend\Controller\RecalculateController;
 use B13\ReadingTime\Dto\ReadingTimeResult;
 use B13\ReadingTime\Service\ResultCache;
+use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -38,6 +39,8 @@ final class RecalculateControllerTest extends FunctionalTestCase
         // The file-backed result cache survives between tests in a run.
         $this->get(CacheManager::class)->getCache('reading_time')->flush();
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/pages.csv');
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/be_users.csv');
+        $this->setUpBackendUser(1);
     }
 
     /**
@@ -47,23 +50,19 @@ final class RecalculateControllerTest extends FunctionalTestCase
     private function dispatch(array $body): array
     {
         $controller = $this->get(RecalculateController::class);
-        $request = (new ServerRequest())->withParsedBody($body);
+        $request = (new ServerRequest('https://example.com/typo3/ajax/reading-time/recalculate', 'POST'))->withParsedBody($body);
         $response = $controller->recalculateAction($request);
         return [$response->getStatusCode(), json_decode((string)$response->getBody(), true)];
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function missingPageIdReturns400(): void
     {
         [$status] = $this->dispatch([]);
         self::assertSame(400, $status);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function inactivePageReturns422(): void
     {
         // Page 3 is doktype 254 (sysfolder) and therefore never active.
@@ -71,9 +70,31 @@ final class RecalculateControllerTest extends FunctionalTestCase
         self::assertSame(422, $status);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
+    public function editorWithoutAccessToThePageIsRejected(): void
+    {
+        // User 2 is no admin and has no page mounts or permissions.
+        $this->setUpBackendUser(2);
+        [$status, $data] = $this->dispatch(['pageId' => 1, 'languageId' => 0]);
+
+        self::assertSame(403, $status);
+        self::assertArrayNotHasKey('minutes', $data);
+    }
+
+    #[Test]
+    public function translatedRowIsResolvedToItsDefaultLanguagePage(): void
+    {
+        // The value of a translation is cached under the default-language page.
+        $this->get(ResultCache::class)->store(1, 1, new ReadingTimeResult(4, 760));
+
+        [$status, $data] = $this->dispatch(['pageId' => 10, 'languageId' => 0]);
+
+        self::assertSame(200, $status);
+        self::assertSame(4, $data['suggested']);
+        self::assertSame(760, $data['words']);
+    }
+
+    #[Test]
     public function manualPageKeepsStoredMinutesAndReturnsFreshSuggestion(): void
     {
         // Page 2 is pinned manually to 7 minutes; the article has grown to 9.
@@ -88,9 +109,7 @@ final class RecalculateControllerTest extends FunctionalTestCase
         self::assertSame(1750, $data['words']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function suggestionComesFromTheCacheForANonManualPage(): void
     {
         $this->get(ResultCache::class)->store(1, 0, new ReadingTimeResult(6, 1100));
@@ -103,9 +122,7 @@ final class RecalculateControllerTest extends FunctionalTestCase
         self::assertSame(1100, $data['words']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function fallsBackToPersistedValuesWhenCacheIsEmpty(): void
     {
         // No cache entry stored for page 1: suggestion falls back to the

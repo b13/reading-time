@@ -1,10 +1,12 @@
 import AjaxRequest from "@typo3/core/ajax/ajax-request.js";
+import Modal from "@typo3/backend/modal.js";
+import Severity from "@typo3/backend/severity.js";
 
 /**
  * Wires up the "recalculate reading time" button rendered by
  * RecalculateButtonElement. Calls the backend AJAX route, then updates the
- * minutes field in place. When the page uses a manual value, the suggested
- * value is only applied after explicit confirmation.
+ * minutes field in place. On a page with a manual value, the calculated value
+ * is only applied after the editor confirms it.
  */
 class ReadingTimeRecalculate {
   constructor() {
@@ -16,17 +18,51 @@ class ReadingTimeRecalculate {
     });
   }
 
+  label(key, ...values) {
+    let text = TYPO3.lang?.[key] ?? key;
+    values.forEach((value) => {
+      text = text.replace("%s", String(value));
+    });
+    return text;
+  }
+
+  confirm(suggested) {
+    return new Promise((resolve) => {
+      const modal = Modal.confirm(
+        this.label("readingTime.recalculate.confirm.title"),
+        this.label("readingTime.recalculate.confirm.message", suggested),
+        Severity.warning,
+        [
+          {
+            text: this.label("readingTime.recalculate.confirm.cancel"),
+            active: true,
+            btnClass: "btn-default",
+            name: "cancel",
+          },
+          {
+            text: this.label("readingTime.recalculate.confirm.apply"),
+            btnClass: "btn-warning",
+            name: "apply",
+          },
+        ]
+      );
+      modal.addEventListener("button.clicked", (event) => {
+        resolve(event.target.getAttribute("name") === "apply");
+        Modal.dismiss();
+      });
+    });
+  }
+
   async recalculate(field) {
     const button = field.querySelector(".t3js-reading-time-recalculate");
     const input = field.querySelector(".t3js-reading-time-value");
-    const hidden = field.querySelector(".t3js-reading-time-hidden");
     const feedback = field.querySelector(".t3js-reading-time-feedback");
     const pageId = field.dataset.pageId;
     const languageId = field.dataset.languageId;
     const isManual = field.dataset.manual === "1";
 
     button.disabled = true;
-    feedback.textContent = "…";
+    feedback.textContent = this.label("readingTime.recalculate.working");
 
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.reading_time_recalculate)
@@ -34,34 +70,26 @@ class ReadingTimeRecalculate {
       const data = await response.resolve();
 
       if (!data.success) {
-        feedback.textContent = data.message || "Recalculation failed.";
+        feedback.textContent = this.label("readingTime.recalculate.failed");
         return;
       }
 
-      // The freshly computed value. On a manual page it is a suggestion the
-      // editor must confirm before it replaces the manual value.
       const suggested = data.suggested;
-
-      if (isManual) {
-        const confirmed = window.confirm(
-          `Overwrite the manual value with ${suggested} min?`
-        );
-        if (!confirmed) {
-          feedback.textContent = `Suggestion: ${suggested} min (kept manual value)`;
+      if (isManual && suggested !== data.minutes) {
+        if (!(await this.confirm(suggested))) {
+          feedback.textContent = this.label("readingTime.recalculate.kept", suggested);
           return;
         }
       }
 
       if (input) {
         input.value = suggested;
+        // Mark the form as changed so FormEngine saves the editable value.
+        input.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      if (hidden) {
-        hidden.value = suggested;
-      }
-      // The value is already shown in the field itself; no need to echo it.
       feedback.textContent = "";
     } catch (e) {
-      feedback.textContent = "Recalculation failed.";
+      feedback.textContent = this.label("readingTime.recalculate.failed");
     } finally {
       button.disabled = false;
     }

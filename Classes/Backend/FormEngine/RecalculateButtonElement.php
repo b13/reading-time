@@ -22,10 +22,14 @@ use TYPO3\CMS\Core\Utility\StringUtility;
 /**
  * Renders the reading-time minutes field with a "recalculate" button next to it.
  *
- * The button calls the backend AJAX route, which fires an internal frontend
- * subrequest and returns the freshly calculated value — without saving the
- * whole form. When the manual flag is set, the JavaScript asks for explicit
- * confirmation before applying the suggested value.
+ * The button calls the backend AJAX route, which sends the recalculation
+ * request and returns the fresh value without saving the whole form. When the
+ * manual flag is set, the JavaScript asks for confirmation before applying the
+ * suggested value.
+ *
+ * While the field is read-only (automatic mode), it does not submit a value at
+ * all, so saving the page properties never writes back a stale automatic value.
+ * The button is shown only for a saved page.
  */
 final class RecalculateButtonElement extends AbstractFormElement
 {
@@ -37,9 +41,14 @@ final class RecalculateButtonElement extends AbstractFormElement
         $itemName = (string)$parameterArray['itemFormElName'];
         $itemValue = (int)($parameterArray['itemFormElValue'] ?? 0);
 
-        $pageId = (int)($this->data['databaseRow']['uid'] ?? 0);
-        $languageId = (int)($this->data['databaseRow']['sys_language_uid'] ?? 0);
-        $isManual = (int)($this->data['databaseRow']['tx_readingtime_manual'] ?? 0) === 1;
+        $row = $this->data['databaseRow'];
+        // A new record has a "NEW…" placeholder uid, which casts to 0.
+        $uid = (int)($row['uid'] ?? 0);
+        $languageId = (int)$this->firstValue($row['sys_language_uid'] ?? 0);
+        $parentId = (int)$this->firstValue($row['l10n_parent'] ?? 0);
+        // Values are keyed by the default-language page plus the language.
+        $pageId = $languageId > 0 && $parentId > 0 ? $parentId : $uid;
+        $isManual = (int)$this->firstValue($row['tx_readingtime_manual'] ?? 0) === 1;
         // The minutes field is editable only while the manual switch is on.
         $isReadOnly = !$isManual;
 
@@ -60,8 +69,8 @@ final class RecalculateButtonElement extends AbstractFormElement
             'value' => (string)$itemValue,
         ];
         if ($isReadOnly) {
-            // Read-only: the visible input is display-only; a hidden field
-            // carries the real value so it is preserved on save.
+            // Read-only: display only, no name, so nothing is submitted and the
+            // automatic value in the database stays untouched on save.
             $inputAttributes['readonly'] = 'readonly';
             $inputAttributes['disabled'] = 'disabled';
         } else {
@@ -83,13 +92,12 @@ final class RecalculateButtonElement extends AbstractFormElement
         $html[] = '    <div class="reading-time-field" data-page-id="' . $pageId . '" data-language-id="' . $languageId . '" data-manual="' . ($isManual ? '1' : '0') . '">';
         $html[] = '      <div class="input-group">';
         $html[] = '        <input ' . GeneralUtility::implodeAttributes($inputAttributes, true) . ' />';
-        if ($isReadOnly) {
-            $html[] = '        <input type="hidden" name="' . htmlspecialchars($itemName) . '" value="' . $itemValue . '" class="t3js-reading-time-hidden" />';
-        }
         $html[] = '        <span class="input-group-text">' . $minutesSuffix . '</span>';
-        // Icon-only button (like the slug field's recalculate control) to keep
-        // the field compact; the label is exposed via title/aria-label.
-        $html[] = '        <button type="button" class="btn btn-default t3js-reading-time-recalculate" title="' . $buttonLabel . '" aria-label="' . $buttonLabel . '">' . $icon . '</button>';
+        if ($uid > 0) {
+            // Icon-only button (like the slug field's recalculate control) to
+            // keep the field compact; the label is exposed via title/aria-label.
+            $html[] = '        <button type="button" class="btn btn-default t3js-reading-time-recalculate" title="' . $buttonLabel . '" aria-label="' . $buttonLabel . '">' . $icon . '</button>';
+        }
         $html[] = '      </div>';
         $html[] = '      <span class="form-text t3js-reading-time-feedback"></span>';
         $html[] = '    </div>';
@@ -100,8 +108,17 @@ final class RecalculateButtonElement extends AbstractFormElement
         $result['javaScriptModules'][] = JavaScriptModuleInstruction::create(
             '@b13/reading-time/recalculate.js'
         );
+        $result['additionalInlineLanguageLabelFiles'][] = 'EXT:reading_time/Resources/Private/Language/locallang.xlf';
 
         return $result;
+    }
+
+    /**
+     * FormEngine may present select and check values as arrays.
+     */
+    private function firstValue(mixed $value): mixed
+    {
+        return is_array($value) ? ($value[0] ?? 0) : $value;
     }
 
     private function translate(string $key): string
