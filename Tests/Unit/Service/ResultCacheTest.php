@@ -26,7 +26,11 @@ final class ResultCacheTest extends UnitTestCase
 
     private function buildCache(): ResultCache
     {
-        $backend = new TransientMemoryBackend();
+        // TYPO3 v13 still requires the application context as first argument,
+        // v14 removed it.
+        $requiresContext = (new \ReflectionMethod(TransientMemoryBackend::class, '__construct'))
+            ->getNumberOfRequiredParameters() > 0;
+        $backend = $requiresContext ? new TransientMemoryBackend('Testing') : new TransientMemoryBackend();
         $frontend = new VariableFrontend('reading_time', $backend);
         $backend->setCache($frontend);
 
