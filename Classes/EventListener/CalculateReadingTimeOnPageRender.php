@@ -141,8 +141,7 @@ final class CalculateReadingTimeOnPageRender
         // TYPO3 v13: the content lives on the frontend controller, which v14
         // removed from the event. The guard is intentionally version-dependent.
         if (method_exists($event, 'getController')) {
-            $content = $event->getController()->content ?? '';
-            return is_string($content) ? $content : '';
+            return (string)$event->getController()->content;
         }
         return '';
     }
