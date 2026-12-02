@@ -2,8 +2,23 @@
     "name": "b13/reading-time",
     "type": "typo3-cms-extension",
     "description": "Calculates and persists a per-page reading time from the rendered main content, with a protected manual override.",
-    "homepage": "https://github.com/b13/reading_time",
-    "license": ["GPL-2.0-or-later"],
+    "keywords": [
+        "TYPO3",
+        "extension",
+        "reading time"
+    ],
+    "homepage": "https://github.com/b13/reading-time",
+    "license": [
+        "GPL-2.0-or-later"
+    ],
+    "authors": [
+        {
+            "name": "b13 GmbH",
+            "email": "typo3@b13.com",
+            "homepage": "https://b13.com",
+            "role": "Developer"
+        }
+    ],
     "require": {
         "php": "^8.2",
         "typo3/cms-core": "^13.4 || ^14.0",
@@ -40,10 +55,13 @@
             "extension-key": "reading_time",
             "cms-package-dir": "{$vendor-dir}/typo3/cms",
             "web-dir": ".Build/Web",
-            "app-dir": ".Build"
+            "app-dir": ".Build",
+            "version": "0.1.0"
         }
     },
     "support": {
-        "issues": "https://github.com/b13/reading_time/issues"
+        "issues": "https://github.com/b13/reading-time/issues",
+        "source": "https://github.com/b13/reading-time",
+        "security": "https://github.com/b13/reading-time/blob/main/SECURITY.md"
     }
 }
