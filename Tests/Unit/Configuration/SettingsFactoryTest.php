@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace B13\ReadingTime\Tests\Unit\Configuration;
 
 use B13\ReadingTime\Configuration\ExtensionConfiguration;
+use B13\ReadingTime\Configuration\PageColPosList;
 use B13\ReadingTime\Configuration\ReadingTimeSettings;
 use B13\ReadingTime\Configuration\SettingsFactory;
 use PHPUnit\Framework\Attributes\Test;
@@ -27,8 +28,9 @@ final class SettingsFactoryTest extends UnitTestCase
 {
     /**
      * @param array<string, mixed> $globals Extension-configuration overrides.
+     * @param list<int>|null $pageColPosList Page TSconfig value of every page.
      */
-    private function factory(array $globals = []): SettingsFactory
+    private function factory(array $globals = [], ?array $pageColPosList = null, ?Site $site = null): SettingsFactory
     {
         $coreConfig = $this->createMock(CoreExtensionConfiguration::class);
         $coreConfig->method('get')->willReturnCallback(
@@ -40,9 +42,17 @@ final class SettingsFactoryTest extends UnitTestCase
             }
         );
 
+        $siteFinder = $this->createMock(SiteFinder::class);
+        if ($site !== null) {
+            $siteFinder->method('getSiteByPageId')->willReturn($site);
+        }
+        $pageColPos = $this->createMock(PageColPosList::class);
+        $pageColPos->method('get')->willReturn($pageColPosList);
+
         return new SettingsFactory(
             new ExtensionConfiguration($coreConfig),
-            $this->createMock(SiteFinder::class),
+            $siteFinder,
+            $pageColPos,
         );
     }
 
@@ -86,5 +96,32 @@ final class SettingsFactoryTest extends UnitTestCase
         self::assertSame(300, $settings->wordsPerMinute);
         self::assertSame([0], $settings->colPosList);
         self::assertSame(1, $settings->minMinutes);
+    }
+
+    #[Test]
+    public function pageTsConfigColumnsWinOverTheSiteSetting(): void
+    {
+        $site = $this->site(['colPosList' => '0', 'wordsPerMinute' => 300]);
+        $settings = $this->factory([], [3, 0], $site)->fromPageId(5);
+
+        self::assertSame([3, 0], $settings->colPosList);
+        self::assertSame(300, $settings->wordsPerMinute);
+    }
+
+    #[Test]
+    public function siteColumnsApplyWithoutPageTsConfig(): void
+    {
+        $site = $this->site(['colPosList' => '1,0']);
+        $settings = $this->factory([], null, $site)->fromPageId(5);
+
+        self::assertSame([1, 0], $settings->colPosList);
+    }
+
+    #[Test]
+    public function fromSiteIgnoresPageTsConfig(): void
+    {
+        $settings = $this->factory([], [3])->fromSite($this->site(['colPosList' => '0']));
+
+        self::assertSame([0], $settings->colPosList);
     }
 }

@@ -32,9 +32,10 @@ for the `tt_content` records of the main column.
   the count.
 - Plugin and record output in the main column—news, FAQ, container
   children—**is** counted, because the object is really rendered.
-- The columns come from the site setting `readingTime.colPosList`: the shipped
-  object selects `{#colPos} IN (###READING_TIME_COLPOS###)`, and the extension
-  replaces the placeholder at runtime.
+- The columns come from Page TSconfig `tx_readingtime.colPosList` or the site
+  setting `readingTime.colPosList` (see [Choosing the Columns](#choosing-the-columns)):
+  the shipped object selects `{#colPos} IN (###READING_TIME_COLPOS###)`, and the
+  extension replaces the placeholder at runtime.
 
 You can change the object per project. A `where` clause without the
 placeholder is used exactly as you wrote it, for example per backend layout:
@@ -87,3 +88,30 @@ example `0` or `1,0`. Order does not matter; all words of the listed columns are
 added up. Content in [Container](https://github.com/b13/container) children is
 reached through the container element in the main column in mode A; in mode C,
 list the children's columns as well.
+
+### Different Columns per Page Type or Backend Layout
+
+Page TSconfig `tx_readingtime.colPosList` overrides the site setting for a page.
+Page TSconfig is resolved for the page itself, so conditions on its page type
+or backend layout work:
+
+```
+tx_readingtime.colPosList = 0
+
+[page["backend_layout"] == "pagets__landingpage"]
+  tx_readingtime.colPosList = 0,3
+[END]
+
+[page["doktype"] == 137]
+  tx_readingtime.colPosList = 1
+[END]
+```
+
+`page["backend_layout"]` matches only a layout set on the page itself. For a
+layout inherited from a parent page (*Backend Layout (subpages of this page)*),
+use `tree.pagelayout` instead.
+
+Without a value in Page TSconfig, `readingTime.colPosList` of the site applies.
+The override works in modes A and C and in the backend **Recalculate** button.
+A project that wrote its own `select.where` without the placeholder keeps it;
+Page TSconfig then has no effect in mode A.

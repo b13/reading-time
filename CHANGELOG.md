@@ -43,6 +43,10 @@ First public release.
   installation-wide fallback for sites without the site set.
 - **Activation by Page TSconfig.** `tx_readingtime.doktypes` decides per page
   tree which page types show the fields and are calculated.
+- **Main-content columns per page type or backend layout.** Page TSconfig
+  `tx_readingtime.colPosList` overrides the site setting for a page, so a
+  condition on `page["doktype"]` or `page["backend_layout"]` can count other
+  columns. Works in the `typoscript` and `fields` modes.
 - **Backend fields** as a **Reading Time** section in the **Metadata** tab of
   the page properties, with an in-place **Recalculate** button. The button
   requires the same rights as editing the page properties.
