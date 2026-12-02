@@ -17,6 +17,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteSettings;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Frontend\Page\PageInformation;
 
 /**
  * Resolves the effective {@see ReadingTimeSettings} for a given context.
@@ -25,6 +26,12 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * site in the site configuration) win; the global extension configuration
  * (ext_conf_template) serves as the installation-wide fallback default, so a
  * site that does not ship the set still behaves sensibly.
+ *
+ * One value can also be set per page: the main-content columns from the Page
+ * TSconfig value `tx_readingtime.colPosList` win over the site setting, so they
+ * can differ by page type or backend layout — see {@see PageColPosList}. It
+ * applies whenever the page is known (fromPageId(), and fromRequest() for a
+ * frontend request).
  *
  * These are the calculation knobs only. Which doktypes reading time applies to
  * (field visibility and calculation) is decided by the Page TSconfig list
@@ -35,22 +42,34 @@ final class SettingsFactory
     public function __construct(
         private readonly ExtensionConfiguration $extensionConfiguration,
         private readonly SiteFinder $siteFinder,
+        private readonly PageColPosList $pageColPosList,
     ) {
     }
 
     public function fromRequest(ServerRequestInterface $request): ReadingTimeSettings
     {
         $site = $request->getAttribute('site');
-        return $site instanceof Site ? $this->fromSite($site) : $this->fromGlobals();
+        $settings = $site instanceof Site ? $this->fromSite($site) : $this->fromGlobals();
+        $pageInformation = $request->getAttribute('frontend.page.information');
+        return $pageInformation instanceof PageInformation
+            ? $this->applyPage($settings, $pageInformation->getId())
+            : $settings;
     }
 
     public function fromPageId(int $pageId): ReadingTimeSettings
     {
         try {
-            return $this->fromSite($this->siteFinder->getSiteByPageId($pageId));
+            $settings = $this->fromSite($this->siteFinder->getSiteByPageId($pageId));
         } catch (\Throwable) {
-            return $this->fromGlobals();
+            $settings = $this->fromGlobals();
         }
+        return $this->applyPage($settings, $pageId);
+    }
+
+    private function applyPage(ReadingTimeSettings $settings, int $pageId): ReadingTimeSettings
+    {
+        $colPosList = $this->pageColPosList->get($pageId);
+        return $colPosList !== null ? $settings->withColPosList($colPosList) : $settings;
     }
 
     public function fromSite(Site $site): ReadingTimeSettings

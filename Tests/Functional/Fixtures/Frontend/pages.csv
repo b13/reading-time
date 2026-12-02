@@ -1,4 +1,8 @@
-"pages",,,,,,,,,,
-,"uid","pid","doktype","is_siteroot","slug","title","tx_readingtime_manual","tx_readingtime_minutes","TSconfig"
-,1,0,1,1,"/","Root",0,0,"tx_readingtime.doktypes = 1"
-,2,1,1,0,"/manual","Manual",1,7,""
+"pages",,,,,,,,,,,
+,"uid","pid","doktype","is_siteroot","slug","title","tx_readingtime_manual","tx_readingtime_minutes","TSconfig","backend_layout"
+,1,0,1,1,"/","Root",0,0,"tx_readingtime.doktypes = 1
+[page[""backend_layout""] == ""pagets__sidebar_main""]
+tx_readingtime.colPosList = 1
+[END]",""
+,2,1,1,0,"/manual","Manual",1,7,"",""
+,3,1,1,0,"/sidebar-main","Sidebar main",0,0,"","pagets__sidebar_main"

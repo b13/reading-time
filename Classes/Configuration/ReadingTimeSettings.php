@@ -40,4 +40,21 @@ final class ReadingTimeSettings
         public readonly bool $requirePerPageOptIn,
     ) {
     }
+
+    /**
+     * @param list<int> $colPosList
+     */
+    public function withColPosList(array $colPosList): self
+    {
+        return new self(
+            wordsPerMinute: $this->wordsPerMinute,
+            minMinutes: $this->minMinutes,
+            imageSeconds: $this->imageSeconds,
+            extractionMode: $this->extractionMode,
+            cssSelector: $this->cssSelector,
+            colPosList: $colPosList,
+            enableAutoOnSave: $this->enableAutoOnSave,
+            requirePerPageOptIn: $this->requirePerPageOptIn,
+        );
+    }
 }

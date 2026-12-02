@@ -125,6 +125,17 @@ final class CalculateReadingTimeOnPageRenderTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function pageTsConfigSelectsTheColumnsPerBackendLayout(): void
+    {
+        // Page 3 uses a backend layout whose Page TSconfig condition sets the
+        // main column to colPos 1: only the 50 words there are counted, not
+        // the 300 words in colPos 0.
+        $this->request(3, $this->token(3));
+
+        self::assertSame(['minutes' => 1, 'words' => 50], $this->stored(3));
+    }
+
+    #[Test]
     public function aManualValueIsKept(): void
     {
         $this->request(2, $this->token(2));
