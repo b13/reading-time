@@ -92,6 +92,7 @@ final class RecalculateController
         $isManual = (int)($localizedPage['tx_readingtime_manual'] ?? 0) === 1;
         $persistedMinutes = (int)($localizedPage['tx_readingtime_minutes'] ?? 0);
         $suggested = $this->resultCache->fetch($pageId, $languageId);
+        $calculatedAt = (int)($localizedPage['tx_readingtime_calculated_at'] ?? 0);
 
         return new JsonResponse([
             'success' => $success,
@@ -102,6 +103,9 @@ final class RecalculateController
             // value; on a manual page it is the suggestion the editor may apply.
             'suggested' => $suggested !== null ? $suggested->minutes : $persistedMinutes,
             'words' => $suggested !== null ? $suggested->words : (int)($localizedPage['tx_readingtime_words'] ?? 0),
+            // When the stored value last changed, formatted like the read-only
+            // field in the form, so the JavaScript can show it as is.
+            'calculatedAt' => $calculatedAt > 0 ? BackendUtility::datetime($calculatedAt) : '',
         ]);
     }
 
@@ -114,7 +118,12 @@ final class RecalculateController
         if ($backendUser->isAdmin()) {
             return true;
         }
-        if (BackendUtility::readPageAccess($pageId, $backendUser->getPagePermsClause(Permission::PAGE_EDIT)) === false) {
+        // Like FormEngine: the page must be visible within the editor's
+        // mounts, and editable itself. The edit clause must not go into
+        // readPageAccess(), which applies it to the whole rootline and would
+        // reject an editor who may only see the site root.
+        $page = BackendUtility::readPageAccess($pageId, $backendUser->getPagePermsClause(Permission::PAGE_SHOW));
+        if ($page === false || !$backendUser->doesUserHaveAccess($page, Permission::PAGE_EDIT)) {
             return false;
         }
         return $backendUser->check('tables_modify', 'pages')

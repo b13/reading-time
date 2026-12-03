@@ -28,8 +28,9 @@ or a page rendered for a frontend user group never changes the stored value.
 | Trigger | What happens |
 |---|---|
 | Content changes | A content element on an active page is created, changed, moved, copied, translated, deleted, or restored in the live workspace. When the DataHandler run is finished, one request per affected page and language is sent. A move recalculates both pages. Controlled by `readingTime.enableAutoOnSave` |
+| Backend layout | The backend layout of an active page is changed. The page is recalculated in every language it exists in, because Page TSconfig may count other columns per layout. Controlled by `readingTime.enableAutoOnSave` |
 | **Recalculate** button | Next to the minutes field. Sends the same request and shows the result in place |
-| `reading-time:recalculate` | Recalculates all active pages, or the page ids you pass. Use it once after installation, after activating a page type, or after changing a setting |
+| `reading-time:recalculate` | Recalculates all active pages, or the page ids you pass. Use it once after installation, after activating a page type, after changing a setting or Page TSconfig, or after changing the backend layout for subpages, which affects a whole subtree |
 
 ```bash
 vendor/bin/typo3 reading-time:recalculate

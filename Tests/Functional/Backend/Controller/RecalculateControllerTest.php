@@ -16,6 +16,7 @@ use B13\ReadingTime\Backend\Controller\RecalculateController;
 use B13\ReadingTime\Dto\ReadingTimeResult;
 use B13\ReadingTime\Service\ResultCache;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -82,6 +83,33 @@ final class RecalculateControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function editorMayRecalculateAPageTheyMayEditBelowAPageTheyMayOnlySee(): void
+    {
+        // The usual setup: the editor sees the site root but may only edit
+        // the pages below it. Edit access is checked on the page itself, not
+        // on every page up the rootline.
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/pages.csv');
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/be_users.csv');
+        $this->setUpBackendUser(3);
+
+        [$status] = $this->dispatch(['pageId' => 21, 'languageId' => 0]);
+
+        self::assertSame(200, $status);
+    }
+
+    #[Test]
+    public function editorMayNotRecalculateAPageTheyMayOnlySee(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/pages.csv');
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/be_users.csv');
+        $this->setUpBackendUser(3);
+
+        [$status] = $this->dispatch(['pageId' => 22, 'languageId' => 0]);
+
+        self::assertSame(403, $status);
+    }
+
+    #[Test]
     public function translatedRowIsResolvedToItsDefaultLanguagePage(): void
     {
         // The value of a translation is cached under the default-language page.
@@ -120,6 +148,26 @@ final class RecalculateControllerTest extends FunctionalTestCase
         self::assertFalse($data['manual']);
         self::assertSame(6, $data['suggested']);
         self::assertSame(1100, $data['words']);
+    }
+
+    #[Test]
+    public function returnsTheTimeOfTheLastChangeFormattedLikeTheForm(): void
+    {
+        $timestamp = 1796290000;
+        $this->getConnectionPool()->getConnectionForTable('pages')
+            ->update('pages', ['tx_readingtime_calculated_at' => $timestamp], ['uid' => 1]);
+
+        [, $data] = $this->dispatch(['pageId' => 1, 'languageId' => 0]);
+
+        self::assertSame(BackendUtility::datetime($timestamp), $data['calculatedAt']);
+    }
+
+    #[Test]
+    public function returnsNoTimeWhenThePageWasNeverCalculated(): void
+    {
+        [, $data] = $this->dispatch(['pageId' => 1, 'languageId' => 0]);
+
+        self::assertSame('', $data['calculatedAt']);
     }
 
     #[Test]
