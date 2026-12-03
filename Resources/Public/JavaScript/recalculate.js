@@ -5,7 +5,7 @@ import Severity from "@typo3/backend/severity.js";
 /**
  * Wires up the "recalculate reading time" button rendered by
  * RecalculateButtonElement. Calls the backend AJAX route, then updates the
- * minutes field in place. On a page with a manual value, the calculated value
+ * minutes and words fields in place. On a page with a manual value, the calculated value
  * is only applied after the editor confirms it.
  */
 class ReadingTimeRecalculate {
@@ -72,6 +72,15 @@ class ReadingTimeRecalculate {
       if (!data.success) {
         feedback.textContent = this.label("readingTime.recalculate.failed");
         return;
+      }
+
+      // The word count is stored on every calculation, manual or not, so the
+      // read-only field shows the fresh value right away.
+      const words = field
+        .closest("form")
+        ?.querySelector('input[name$="[tx_readingtime_words]"]');
+      if (words && data.words !== undefined) {
+        words.value = data.words;
       }
 
       const suggested = data.suggested;
