@@ -16,6 +16,7 @@ use B13\ReadingTime\Backend\Controller\RecalculateController;
 use B13\ReadingTime\Dto\ReadingTimeResult;
 use B13\ReadingTime\Service\ResultCache;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -147,6 +148,26 @@ final class RecalculateControllerTest extends FunctionalTestCase
         self::assertFalse($data['manual']);
         self::assertSame(6, $data['suggested']);
         self::assertSame(1100, $data['words']);
+    }
+
+    #[Test]
+    public function returnsTheTimeOfTheLastChangeFormattedLikeTheForm(): void
+    {
+        $timestamp = 1796290000;
+        $this->getConnectionPool()->getConnectionForTable('pages')
+            ->update('pages', ['tx_readingtime_calculated_at' => $timestamp], ['uid' => 1]);
+
+        [, $data] = $this->dispatch(['pageId' => 1, 'languageId' => 0]);
+
+        self::assertSame(BackendUtility::datetime($timestamp), $data['calculatedAt']);
+    }
+
+    #[Test]
+    public function returnsNoTimeWhenThePageWasNeverCalculated(): void
+    {
+        [, $data] = $this->dispatch(['pageId' => 1, 'languageId' => 0]);
+
+        self::assertSame('', $data['calculatedAt']);
     }
 
     #[Test]

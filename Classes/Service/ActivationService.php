@@ -34,6 +34,7 @@ final class ActivationService
         'tx_readingtime_manual',
         'tx_readingtime_minutes',
         'tx_readingtime_words',
+        'tx_readingtime_calculated_at',
         'l10n_parent',
     ];
 
