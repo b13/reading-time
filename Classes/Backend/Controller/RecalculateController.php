@@ -114,7 +114,12 @@ final class RecalculateController
         if ($backendUser->isAdmin()) {
             return true;
         }
-        if (BackendUtility::readPageAccess($pageId, $backendUser->getPagePermsClause(Permission::PAGE_EDIT)) === false) {
+        // Like FormEngine: the page must be visible within the editor's
+        // mounts, and editable itself. The edit clause must not go into
+        // readPageAccess(), which applies it to the whole rootline and would
+        // reject an editor who may only see the site root.
+        $page = BackendUtility::readPageAccess($pageId, $backendUser->getPagePermsClause(Permission::PAGE_SHOW));
+        if ($page === false || !$backendUser->doesUserHaveAccess($page, Permission::PAGE_EDIT)) {
             return false;
         }
         return $backendUser->check('tables_modify', 'pages')
