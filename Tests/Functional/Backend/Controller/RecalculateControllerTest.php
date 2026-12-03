@@ -82,6 +82,33 @@ final class RecalculateControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function editorMayRecalculateAPageTheyMayEditBelowAPageTheyMayOnlySee(): void
+    {
+        // The usual setup: the editor sees the site root but may only edit
+        // the pages below it. Edit access is checked on the page itself, not
+        // on every page up the rootline.
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/pages.csv');
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/be_users.csv');
+        $this->setUpBackendUser(3);
+
+        [$status] = $this->dispatch(['pageId' => 21, 'languageId' => 0]);
+
+        self::assertSame(200, $status);
+    }
+
+    #[Test]
+    public function editorMayNotRecalculateAPageTheyMayOnlySee(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/pages.csv');
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Permissions/be_users.csv');
+        $this->setUpBackendUser(3);
+
+        [$status] = $this->dispatch(['pageId' => 22, 'languageId' => 0]);
+
+        self::assertSame(403, $status);
+    }
+
+    #[Test]
     public function translatedRowIsResolvedToItsDefaultLanguagePage(): void
     {
         // The value of a translation is cached under the default-language page.

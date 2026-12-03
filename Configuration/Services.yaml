@@ -8,8 +8,6 @@ services:
     resource: ../Classes/*
     exclude:
       - ../Classes/Dto/*
-      # Built by FormEngine with its own constructor arguments, not by the container.
-      - ../Classes/Backend/FormEngine/RecalculateButtonElement.php
       - ../Classes/Http/RecalculationRequest.php
 
   B13\ReadingTime\EventListener\CalculateReadingTimeOnPageRender:
