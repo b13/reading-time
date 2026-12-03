@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+    <file source-language="en" target-language="de" datatype="plaintext" original="messages" date="2026-06-22T00:00:00Z" product-name="reading_time">
+        <header/>
+        <body>
+            <trans-unit id="pages.palette.reading_time">
+                <source>Reading Time</source>
+                <target>Lesezeit</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_enable">
+                <source>Calculate reading time</source>
+                <target>Lesezeit berechnen</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_enable.description">
+                <source>Enable automatic reading-time calculation for this page.</source>
+                <target>Berechnet die Lesezeit dieser Seite automatisch.</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_manual">
+                <source>Set reading time manually</source>
+                <target>Lesezeit manuell festlegen</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_manual.description">
+                <source>When enabled, the minutes field becomes editable and the automatic calculation will never overwrite it again.</source>
+                <target>Ist das aktiv, lässt sich die Minutenzahl bearbeiten, und die automatische Berechnung überschreibt sie nicht mehr.</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_minutes">
+                <source>Reading time (minutes)</source>
+                <target>Lesezeit (Minuten)</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_minutes.description">
+                <source>Estimated reading time in whole minutes.</source>
+                <target>Geschätzte Lesezeit in ganzen Minuten.</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_minutes.suffix">
+                <source>min</source>
+                <target>Min.</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_words">
+                <source>Counted words</source>
+                <target>Gezählte Wörter</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_words.description">
+                <source>Number of words counted in the main content.</source>
+                <target>Anzahl der Wörter im Hauptinhalt.</target>
+            </trans-unit>
+            <trans-unit id="pages.tx_readingtime_calculated_at">
+                <source>Last changed</source>
+                <target>Zuletzt geändert</target>
+            </trans-unit>
+            <trans-unit id="button.recalculate">
+                <source>Recalculate reading time</source>
+                <target>Lesezeit neu berechnen</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>
