@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-03
+
 First public release.
 
 ### Added
@@ -22,7 +24,8 @@ First public release.
   translating, deleting, or restoring a content element on an active page sends
   one recalculation request per page and language when the DataHandler run is
   finished, so the fresh value is in the page properties right after saving.
-  Workspace changes and imports are skipped.
+  Changing the backend layout of a page recalculates it in every language it
+  exists in. Workspace changes and imports are skipped.
 - **Calculation only on signed requests.** A middleware recognizes the
   recalculation request by a token bound to page, language, and a two-minute
   expiry, and renders it without the page cache. Regular visits never
@@ -48,8 +51,10 @@ First public release.
   condition on `page["doktype"]` or `page["backend_layout"]` can count other
   columns. Works in the `typoscript` and `fields` modes.
 - **Backend fields** as a **Reading Time** section in the **Metadata** tab of
-  the page properties, with an in-place **Recalculate** button. The button
-  requires the same rights as editing the page properties.
+  the page properties, with an in-place **Recalculate** button that refreshes
+  minutes, word count, and the time of the last change. The button requires
+  the same rights as editing the page properties.
+- **Backend labels in English and German.**
 - **Writes only on change.** A recalculation writes only when the word count or
   the minutes actually changed.
 - **Configuration problems never zero a page.** A missing TypoScript object, an
