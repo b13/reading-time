@@ -26,6 +26,11 @@ use TYPO3\CMS\Core\Utility\MathUtility;
  * content elements, the affected page and language pairs are collected. When
  * the run is finished, one recalculation request per pair is sent.
  *
+ * Changing the backend layout of a page also recalculates it, in every
+ * language it exists in: Page TSconfig may count other columns per layout.
+ * Changes that affect a whole subtree (the layout for subpages, Page TSconfig)
+ * are left to the reading-time:recalculate command.
+ *
  * Changes inside a workspace and imports are skipped: the value always
  * describes the live content, and an import would otherwise fire one request
  * per page. Publishing a workspace version of a content element changes the
@@ -61,7 +66,17 @@ final class DataHandlerHook
         array $fieldArray,
         DataHandler $dataHandler,
     ): void {
-        if ($table !== 'tt_content' || !$this->isRelevantRun($dataHandler)) {
+        if (!$this->isRelevantRun($dataHandler)) {
+            return;
+        }
+        if ($table === 'pages') {
+            // For an update, $fieldArray holds only the fields that changed.
+            if ($status === 'update' && array_key_exists('backend_layout', $fieldArray)) {
+                $this->collectPage((int)$id, $dataHandler);
+            }
+            return;
+        }
+        if ($table !== 'tt_content') {
             return;
         }
         $uid = MathUtility::canBeInterpretedAsInteger($id)
@@ -157,6 +172,37 @@ final class DataHandlerHook
         $key = spl_object_id($dataHandler);
         foreach ($languageIds as $id) {
             $this->pending[$key][$pageId . ':' . $id] = [$pageId, $id];
+        }
+    }
+
+    /**
+     * Collects a page in its default language and every translation of it.
+     */
+    private function collectPage(int $uid, DataHandler $dataHandler): void
+    {
+        if ($uid <= 0) {
+            return;
+        }
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('pages');
+        $rows = $queryBuilder
+            ->select('sys_language_uid')
+            ->from('pages')
+            ->where(
+                $queryBuilder->expr()->or(
+                    $queryBuilder->expr()->and(
+                        $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($uid, \Doctrine\DBAL\ParameterType::INTEGER)),
+                        $queryBuilder->expr()->eq('sys_language_uid', $queryBuilder->createNamedParameter(0, \Doctrine\DBAL\ParameterType::INTEGER)),
+                    ),
+                    $queryBuilder->expr()->eq('l10n_parent', $queryBuilder->createNamedParameter($uid, \Doctrine\DBAL\ParameterType::INTEGER)),
+                ),
+                $queryBuilder->expr()->eq('t3ver_wsid', $queryBuilder->createNamedParameter(0, \Doctrine\DBAL\ParameterType::INTEGER)),
+            )
+            ->executeQuery()
+            ->fetchFirstColumn();
+
+        $key = spl_object_id($dataHandler);
+        foreach ($rows as $languageId) {
+            $this->pending[$key][$uid . ':' . (int)$languageId] = [$uid, (int)$languageId];
         }
     }
 

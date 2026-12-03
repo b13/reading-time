@@ -1,0 +1,9 @@
+"pages",,,,,,,,,,
+,"uid","pid","doktype","is_siteroot","sys_language_uid","l10n_parent","slug","title","TSconfig","backend_layout"
+,1,0,1,1,0,0,"/","Root","tx_readingtime.doktypes = 1",""
+,2,1,1,0,0,0,"/article","Article","",""
+,3,1,1,0,1,2,"/article","Artikel","",""
+,4,1,1,0,0,0,"/other","Other","",""
+"tt_content",,,,,,,
+,"uid","pid","sys_language_uid","colPos","CType","bodytext"
+,1,2,0,0,"text","one two three"

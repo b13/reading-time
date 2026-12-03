@@ -113,5 +113,9 @@ use `tree.pagelayout` instead.
 
 Without a value in Page TSconfig, `readingTime.colPosList` of the site applies.
 The override works in modes A and C and in the backend **Recalculate** button.
+
+Changing the backend layout of a page recalculates that page. Changing Page
+TSconfig or the backend layout for subpages does not; run
+`reading-time:recalculate` afterwards.
 A project that wrote its own `select.where` without the placeholder keeps it;
 Page TSconfig then has no effect in mode A.
