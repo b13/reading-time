@@ -6,3 +6,6 @@
 /.gitignore export-ignore
 /.php-cs-fixer.dist.php export-ignore
 /CLAUDE.md export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/playwright.screenshots.config.ts export-ignore

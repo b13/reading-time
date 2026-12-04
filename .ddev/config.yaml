@@ -1,0 +1,25 @@
+# Local TYPO3 instance for recording the documentation images
+# (Tests/playwright/screenshots/README.md). Not needed for anything else:
+# unit and functional tests run without it.
+name: b13-reading-time
+type: typo3
+docroot: Build/ddev/public
+php_version: "8.4"
+webserver_type: nginx-fpm
+xdebug_enabled: false
+additional_hostnames: []
+additional_fqdns: []
+database:
+    type: mariadb
+    version: "11.8"
+hooks:
+    post-start:
+        - exec: bash /var/www/html/.ddev/scripts/setup-typo3.sh
+working_dir:
+    web: /var/www/html/Build/ddev
+composer_version: "2"
+composer_root: "Build/ddev/"
+use_dns_when_possible: true
+web_environment:
+    - TYPO3_CONTEXT=Development
+corepack_enable: false
