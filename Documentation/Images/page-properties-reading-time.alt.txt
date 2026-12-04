@@ -1,0 +1,1 @@
+The "Reading Time" section on the "Metadata" tab of the page properties. The switch "Set reading time manually" is off, so the minutes field is read-only and shows the calculated value of 2 minutes, with a "Recalculate" button next to it. Below it are the read-only fields "Counted words" and "Last changed".

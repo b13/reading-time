@@ -62,6 +62,11 @@ The strongest guarantee of the extension:
 - **Recalculate** still works on a manual page, but only suggests the computed
   value. It is applied after the editor confirms.
 
+With the switch on, the field takes the editor's value, and the counted words
+keep showing what the last calculation found:
+
+![The "Reading Time" section of the page properties with "Set reading time manually" switched on. The minutes field is now editable and holds the editor's own value of 3 minutes, while "Counted words" still shows the 361 words of the last calculation. The "Recalculate" button next to the field only suggests the computed value.](Images/page-properties-reading-time-manual.png)
+
 ## Languages
 
 Each language has its own value. The request renders the page in that
@@ -79,6 +84,8 @@ A page is active when
 
 Only active pages show the **Reading Time** section in the **Metadata** tab, and
 only active pages are calculated. The database columns exist on every page.
+
+![The "Reading Time" section on the "Metadata" tab of the page properties. The switch "Set reading time manually" is off, so the minutes field is read-only and shows the calculated value of 2 minutes, with a "Recalculate" button next to it. Below it are the read-only fields "Counted words" and "Last changed".](Images/page-properties-reading-time.png)
 
 ## Backend Fields
 

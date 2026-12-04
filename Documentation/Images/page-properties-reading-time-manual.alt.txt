@@ -1,0 +1,1 @@
+The "Reading Time" section of the page properties with "Set reading time manually" switched on. The minutes field is now editable and holds the editor's own value of 3 minutes, while "Counted words" still shows the 361 words of the last calculation. The "Recalculate" button next to the field only suggests the computed value.
