@@ -56,7 +56,7 @@
             "cms-package-dir": "{$vendor-dir}/typo3/cms",
             "web-dir": ".Build/Web",
             "app-dir": ".Build",
-            "version": "1.0.0"
+            "version": "1.0.1"
         }
     },
     "support": {
