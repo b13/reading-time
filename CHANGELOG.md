@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-07
+
+### Documentation
+
+- **Screenshots in How It Works.** The chapter now shows the **Reading Time**
+  section of the page properties, once with the calculated value and once with
+  the manual override switched on.
+- **Documentation on b13.com.** The README links the rendered documentation
+  with screenshots and changelog at
+  [b13.com/typo3-extensions/reading-time](https://b13.com/typo3-extensions/reading-time/documentation).
+  `Documentation/` in this repository stays the complete source.
+
 ## [1.0.0] — 2026-12-03
 
 First public release.
