@@ -1,0 +1,16 @@
+# The site of the documentation image instance. The base is absolute because
+# the reading time is calculated by requesting the page from its own frontend;
+# .ddev/scripts/setup-typo3.sh fills in the DDEV URL.
+rootPageId: 1
+base: '###SITE_BASE_URL###'
+dependencies:
+  - typo3/fluid-styled-content
+  - b13/reading-time
+languages:
+  -
+    languageId: 0
+    title: English
+    navigationTitle: English
+    locale: en_US.UTF-8
+    base: /
+    flag: us

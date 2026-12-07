@@ -1,0 +1,11 @@
+# The smallest page that renders the main column, so the calculation has
+# something to count.
+page = PAGE
+page {
+    10 = TEXT
+    10.field = title
+    10.wrap = <h1>|</h1>
+
+    20 < styles.content.get
+    20.wrap = <main>|</main>
+}
