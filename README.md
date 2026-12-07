@@ -1,5 +1,8 @@
 # Reading Time for TYPO3—Accurate Minutes From the Real Main Content
 
+> 📖 **Full documentation with screenshots and changelog:**
+> [b13.com/typo3-extensions/reading-time/documentation](https://b13.com/typo3-extensions/reading-time/documentation?utm_source=readme&utm_medium=referral&utm_campaign=reading-time)
+
 "5 min read" next to an article is a small promise, and it is usually wrong.
 Either an editor typed a guess once and never touched it again, or a script
 counted every word on the page, including navigation, sidebar teasers, and the
@@ -58,7 +61,8 @@ Output the value in your Fluid template from the page record:
 
 ## Documentation
 
-Start at [Documentation/Index.md](Documentation/Index.md).
+Read it [on b13.com](https://b13.com/typo3-extensions/reading-time/documentation?utm_source=readme&utm_medium=referral&utm_campaign=reading-time) with screenshots and changelog,
+or start at [Documentation/Index.md](Documentation/Index.md) in this repository.
 
 | Chapter | What It Covers |
 |---|---|
@@ -86,9 +90,10 @@ GPL-2.0-or-later—see [LICENSE](LICENSE).
 ## Credits
 
 Reading Time was created by David Steeb and is maintained by
-[b13 GmbH](https://b13.com/?utm_source=reading_time&utm_medium=readme), Stuttgart, Germany.
+[b13 GmbH](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=reading-time), Stuttgart, Germany.
 
-[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=reading_time&utm_medium=readme)
+[Read the Reading Time documentation on b13.com](https://b13.com/typo3-extensions/reading-time/documentation?utm_source=readme&utm_medium=referral&utm_campaign=reading-time) or
+[find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=readme&utm_medium=referral&utm_campaign=reading-time)
 that help us deliver value in client projects. As part of our work, we focus on
 testing and best practices to ensure long-term performance, reliability, and
 results in all our code.
