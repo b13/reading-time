@@ -10,12 +10,12 @@ jobs:
     name: Publish new version to TER
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
 
     steps:
-      # Tags are fetched in full: the release comment below is read back off the
-      # annotated tag, which a shallow checkout would not carry.
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -46,12 +46,15 @@ jobs:
             exit 1
           fi
 
-      # The annotated tag's own message becomes the TER upload comment, so a release
-      # can be described where it is created. Falls back to a generic line.
+      # The notes of the GitHub release become the TER upload comment. Releases
+      # created on GitHub get a lightweight tag, so the tag carries no message.
+      # Falls back to a generic line when there is no release or no notes.
       - name: Get comment
         id: get-comment
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          comment=$(git tag -n10 -l "${{ steps.get-version.outputs.version }}" | sed 's/^[0-9.]*[ ]*//g')
+          comment=$(gh release view "${{ steps.get-version.outputs.version }}" --repo "${GITHUB_REPOSITORY}" --json body --jq .body 2>/dev/null | tr -d '\r' || true)
           if [[ -z "${comment// }" ]]; then
             comment="Released version ${{ steps.get-version.outputs.version }} of reading_time"
           fi
@@ -79,9 +82,11 @@ jobs:
         run: composer global require typo3/tailor --prefer-dist --no-progress
 
       - name: Publish to TER
+        env:
+          COMMENT: ${{ steps.get-comment.outputs.comment }}
         run: >
           php ~/.composer/vendor/bin/tailor ter:publish
           --path="${RUNNER_TEMP}/reading_time"
-          --comment "${{ steps.get-comment.outputs.comment }}"
+          --comment "${COMMENT}"
           "${{ steps.get-version.outputs.version }}"
           reading_time
