@@ -62,6 +62,7 @@
     "support": {
         "issues": "https://github.com/b13/reading-time/issues",
         "source": "https://github.com/b13/reading-time",
-        "security": "https://github.com/b13/reading-time/blob/main/SECURITY.md"
+        "security": "https://github.com/b13/reading-time/blob/main/SECURITY.md",
+        "docs": "https://b13.com/typo3-extensions/reading-time/documentation?utm_source=packagist&utm_medium=referral&utm_campaign=reading-time"
     }
 }

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Set documentation, repository and issue links in TER.** The publish
+  workflow updates them from `composer.json` after each release, and on
+  manual dispatch.
+
 ## [1.0.1] — 2026-12-07
 
 ### Documentation
