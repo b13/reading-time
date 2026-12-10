@@ -8,10 +8,3 @@ composer.lock
 # Local-only files that must never be committed to this public repository
 /.internal/
 /.claude/
-
-# Documentation images instance (Tests/playwright/screenshots/README.md)
-/Build/ddev/
-/node_modules/
-/Tests/playwright/.auth/
-/test-results/
-/playwright-report/

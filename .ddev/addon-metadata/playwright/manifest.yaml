@@ -1,9 +1,0 @@
-name: playwright
-repository: ochorocho/ddev-playwright
-version: v0.0.3
-install_date: "2026-07-27T10:53:26+02:00"
-project_files:
-    - docker-compose.playwright.yaml
-    - commands/host/playwright
-global_files: []
-removal_actions: []
